@@ -368,6 +368,21 @@
     @media (max-width: 680px), (pointer: coarse) {
       [data-bk-actions] { column-gap: 8px; }
     }
+    @media (max-width: 440px) {
+      header .brand-name {
+        display: block;
+        white-space: normal;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+        line-height: 1.2;
+      }
+      header .brand-name > #brandName {
+        display: inline;
+        white-space: normal;
+        overflow: visible;
+      }
+    }
   </style>
 </head>
 <body>
@@ -692,7 +707,7 @@
       'use strict';
 
       const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Office Privacy Inspector","nameJa":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.0","description":"Inspect privacy-related metadata and hidden information in Office Open XML files, surface actual findings clearly, offer accessible cleanup actions, and keep risky packages inspection-only in the browser.","descriptionJa":"Office Open XMLファイルのメタデータや非表示情報を確認し、見つかった内容を分かりやすく表示して、共有前の確認と安全なクリーンアップを迷わず進められるようにします。書き換えが安全でないファイルは検査のみに切り替えます。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-office-privacy-inspector"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-24T22:34:09.5292262Z","app":{"name":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.0"},"dependencies":[]};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-24T23:29:02.1773644Z","app":{"name":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.0"},"dependencies":[]};
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();
       const assetByteCache = new Map();
