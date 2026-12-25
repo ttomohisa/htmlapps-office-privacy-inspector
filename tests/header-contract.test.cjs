@@ -15,8 +15,13 @@ function assertHeader(a, language) {
   assert.equal(button.textContent, target);
   assert.equal(button.getAttribute('aria-label'), label);
   assert.equal(button.title, label);
-  assert.equal(document.querySelector('#versionBadge').textContent, `v${config.version}`);
-  assert.match(document.querySelector('#versionBadge').textContent, /^v\d+\.\d+\.\d+$/);
+  assert.equal(document.querySelector('#versionBadge'), null);
+  const footer = document.querySelector('[data-bk-footer]');
+  assert.ok(footer, 'Expected the desktop footer');
+  if (process.env.OFFICE_TEST_HTML && !process.env.OFFICE_TEST_HTML.includes('template')) {
+    assert.ok(footer.textContent.includes('v' + config.version));
+  }
+  assert.match(config.version, /^\d+\.\d+\.\d+$/);
   assert.equal(document.querySelector('[data-i18n="localBadge"]').textContent, language === 'ja' ? '完全ローカル処理' : 'Fully local processing');
 }
 
@@ -46,5 +51,12 @@ test('Japanese static header matches its action and configured release before st
   assert.ok(button);
   assert.match(button, /aria-label="英語に切り替え"/);
   assert.match(button, /title="英語に切り替え"/);
-  assert.ok(source.includes(`id="versionBadge">v${config.version}<`));
+  {
+    const expected = source.includes('<!--BK:VERSION-->') ? '<!--BK:VERSION-->' : config.version;
+    assert.doesNotMatch(source, /<[^>]*\b(?:class="version(?:-badge)?"|id="versionBadge")/);
+    const footer = source.match(/<footer\b[^>]*data-bk-footer[\s\S]*?<\/footer>/)[0];
+    const about = source.match(/<details [^>]*data-bk-about[^>]*>[\s\S]*?<dd[^>]*>([^<]*(?:<!--BK:VERSION-->)?[^<]*)<\/dd>/);
+    assert.ok(footer.includes('v' + expected));
+    assert.equal(about[1].replace(/^v/, ''), expected);
+  }
 });

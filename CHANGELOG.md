@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ### Fixed
 - Repair the post-merge GitHub Release workflow: distinguish an absent version tag (API 404) from an existing tag by checking the GitHub CLI exit status. Keep protection against changing an existing tag. This allows the v1.2.0 Release to be created after verified builds.
 

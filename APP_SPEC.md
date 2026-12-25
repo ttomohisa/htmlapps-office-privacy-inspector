@@ -2108,6 +2108,14 @@ Officeファイルは外部サーバーへ送信せず、ブラウザ内で処�
 
 ## Mobile informational layout
 
-- Hide only the informational page footer at the existing 720px phone breakpoint, including the empty/landing state; keep functional mobile controls and their reserved space unchanged.
-- Keep the existing build disclosure, IDs, values and localization as the quiet final item in Help. Header versions and the already canonical local-processing badge are unchanged.
+- Hide only the informational page footer at 820px and below, including the empty/landing state; keep functional mobile controls and their reserved space unchanged.
+- End Help with About this app. Preserve the build field IDs and localized labels. Keep the canonical local-processing badge.
 - Native disclosure keyboard activation must not dismiss Help; close button, Escape, genuine backdrop dismissal and internal scrolling remain available.
+
+## 保存版のアプリ情報
+
+- ヘッダーにはアプリ名、言語切替、ヘルプを置く。バージョン、本体ライセンス、GitHubリンクはPCのフッターに置き、幅820px以下ではこのフッターを隠す。編集や保存に使う操作は引き続き表示する。
+- ヘルプの末尾には、最初は閉じた「アプリ情報」を置く。版、生成日時（UTC）、本体ライセンスの原文、ソースコードの入手先をオフラインで参照できるようにする。
+- バージョン情報のコピーには公開情報だけを含める。入力内容とファイル名を除き、クリップボードが使えない場合は手動でコピーできるようにする。
+- 配布する依存物を変更するときは著作権表示、原文、変更表示、ソース提供条件を確認する。`src/app-info.json` の同梱文書とハッシュを確認し、`scripts/expand-app-info.ps1` でビルド時に組み込む。
+- 保存したHTMLをネットワークのない状態で開き、日英の切り替え、狭い幅での操作、ライセンスの末尾、キーボード操作、ヘルプを閉じた後のフォーカスを確認する。

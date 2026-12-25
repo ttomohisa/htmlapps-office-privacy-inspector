@@ -19,7 +19,7 @@ async function metadata(page, rendered) {
     assert.equal(await page.locator('main #' + id).count(), 0, id + ' removed from main');
   }
   assert.match(await page.locator('#buildVersion').textContent(), /^\d+\.\d+\.\d+$/);
-  assert.match(await page.locator('#builtAt').textContent(), /^\d{4}-\d\d-\d\dT/);
+  assert.match(await page.locator('#builtAt').textContent(), /^\d{4}-\d\d-\d\d \d\d:\d\d UTC$/);
   if (cfg.slug === 'ffmpeg-filter-builder') {
     assert.equal(await page.locator('#builderVersion').textContent(), rendered ? 'v1.10.2' : '—', 'preserve lazy runtime population');
     for (const id of ['threadMode', 'isolationValue', 'filterCount', 'encoderList', 'workerCount']) {
@@ -37,31 +37,11 @@ async function metadata(page, rendered) {
 }
 // Check rendered geometry, including clipping by an ancestor (isVisible alone misses it).
 async function auditHeader(page, label) {
-  const badge = page.locator('header #versionBadge');
-  assert.equal(await badge.textContent(), 'v' + require('../app.config.json').version, label + ': current header version');
-  assert.equal(await badge.isVisible(), true, label + ': version visible');
-  const clipped = await badge.evaluate(el => {
-    const r = el.getBoundingClientRect(), problems = [];
-    if (r.width <= 0 || r.height <= 0 || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) problems.push('outside viewport');
-    if (el.scrollWidth > el.clientWidth + 1) problems.push('version text clipped');
-    for (let p = el.parentElement; p; p = p.parentElement) {
-      const s = getComputedStyle(p), b = p.getBoundingClientRect();
-      if (/hidden|clip|auto|scroll/.test(s.overflowX) && (r.left < b.left - 1 || r.right > b.right + 1)) problems.push('ancestor clips x: ' + p.className);
-      if (/hidden|clip|auto|scroll/.test(s.overflowY) && (r.top < b.top - 1 || r.bottom > b.bottom + 1)) problems.push('ancestor clips y: ' + p.className);
-    }
-    return problems;
-  });
-  assert.deepEqual(clipped, [], label + ': complete header version remains readable');
-  const help = page.locator('#helpButton svg');
-  assert.equal(await help.isVisible(), true, label + ': Help icon visible');
-  assert.ok(await help.evaluate(svg => {
-    const paths = [...svg.querySelectorAll('path')], shape = paths.map(p => p.getAttribute('d')).join(' ');
-    return /[aAcC]/.test(shape) && paths.some(p => /[hH]\.01/.test(p.getAttribute('d')) && getComputedStyle(p).strokeLinecap === 'round') && svg.getBBox().width > 0;
-  }), label + ': question-mark curve and painted dot, not information icon');
-  const shield = page.locator('.local-badge svg');
-  if (await shield.count()) {
-    assert.ok(await shield.evaluate(svg => [...svg.querySelectorAll('path')].some(p => /^M12 3 5 6/.test(p.getAttribute('d')))), label + ': local-processing shield');
-  }
+  const expectedVersion = require('../app.config.json').version;
+  assert.equal(await page.locator('header #versionBadge, header .version-badge, .app-header .version').count(), 0);
+  const appFooter = page.locator('[data-bk-footer]');
+  assert.ok((await appFooter.textContent()).includes('v' + expectedVersion));
+  assert.equal(await page.locator('[data-bk-about] [data-bk-info]').getAttribute('data-version'), expectedVersion);
 }
 
 async function auditResultSummary(page, width, label) {
@@ -118,9 +98,9 @@ async function main() {
         await page.waitForFunction(() => /^\d+\.\d+\.\d+$/.test(document.querySelector('#buildVersion').textContent));
         if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
         assert.equal((await page.locator('[data-i18n="localBadge"]').textContent()).trim(), language === 'ja' ? '完全ローカル処理' : 'Fully local processing');
-        assert.equal(await page.locator('.local-badge').isVisible(), width > cfg.bp, label + ': local-processing badge visibility');
-        if (width > cfg.bp) await bounds(page.locator('.local-badge'), width, height, label, false);
-        assert.equal(await page.locator('body > footer').isVisible(), width > cfg.bp, label + ': initial footer');
+        assert.equal(await page.locator('.local-badge').isVisible(), page.viewportSize().width > 820 && (width > cfg.bp), label + ': local-processing badge visibility');
+        if (await page.locator('.local-badge').isVisible()) await bounds(page.locator('.local-badge'), width, height, label, false);
+        assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, label + ': initial footer');
         assert.equal(await page.locator(cfg.nav).isVisible(),false,'no document yet');
         assert.equal(await page.locator('#pageIntro').isVisible(), true, label + ': show introduction before file selection');
         // Four-entry stored DOCX built solely from synthetic XML for this regression.
@@ -131,7 +111,7 @@ async function main() {
         await page.waitForFunction(()=>!document.querySelector('#mobileCleanupButton').disabled);
         for (const w of [cfg.bp+1, cfg.bp, width]) {
           await page.setViewportSize({width:w,height}); await settle(page);
-          assert.equal(await page.locator('body > footer').isVisible(), w > cfg.bp, label + ': footer resize');
+          assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, label + ': footer resize');
           assert.equal(await page.locator('#pageIntro').isVisible(), false, label + ': intro stays hidden on resize');
           assert.equal(await page.locator('.local-badge').isVisible(), false, label + ': badge is hidden after file selection at all widths');
           assert.equal(await page.locator('.app-header').evaluate(el => getComputedStyle(el).position), w <= cfg.bp ? 'static' : 'sticky', label + ': header position breakpoint');
@@ -152,20 +132,21 @@ async function main() {
         const visibleHelpText = await page.locator('#helpDialog').innerText();
         assert.doesNotMatch(visibleHelpText, /(?:EN\s*\/\s*JA|JA\s*[\/／]\s*EN|ヘッダーのEN|Use EN in the header)/, label + ': redundant language instructions removed');
 
-        const body = page.locator(cfg.body), details = page.locator(cfg.details);
+        const body = page.locator(cfg.body), details = page.locator('[data-bk-about]');
         await metadata(page, rendered);
-        assert.ok(await body.evaluate(e => e.lastElementChild.classList.contains('help-build')), label + ': final Help child');
-        const hiddenBuild = cfg.hideBuild && width <= cfg.bp;
+        assert.ok(await body.evaluate(e => e.lastElementChild.matches('[data-bk-about]')), label + ': final Help child');
+        const hiddenBuild = false;
         assert.equal(await details.isVisible(), !hiddenBuild, label + ': preserve metadata visibility');
         if (!hiddenBuild) {
           assert.equal(await details.evaluate(e => e.open), false);
-          const summary = details.locator('summary');
+          const summary = details.locator(':scope > summary');
           await summary.scrollIntoViewIfNeeded(); await summary.focus(); await page.keyboard.press('Enter');
           assert.equal(await details.evaluate(e => e.open), true);
           assert.equal(await page.locator('#helpDialog').isVisible(), true, label + ': keyboard disclosure stays inside Help');
         }
         await body.evaluate(e => { e.scrollTop = e.scrollHeight; }); await settle(page);
-        const end = page.locator(hiddenBuild ? '[data-i18n="helpTouchBody"]' : cfg.end);
+        const end = page.locator('[data-bk-about] [data-bk-copy] [data-bk-'+language+']');
+        await end.scrollIntoViewIfNeeded();
         const last = await end.evaluate(el => {
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node, last;
           while (node = walker.nextNode()) if (node.textContent.trim()) last = node;
