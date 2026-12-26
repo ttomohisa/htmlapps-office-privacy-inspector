@@ -453,17 +453,17 @@
 
     <!-- APP:BEGIN -->
     <section class="panel upload-panel" id="emptyState" aria-labelledby="dropTitle">
-      <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-labelledby="dropTitle dropSub">
+      <div class="drop-zone" id="dropZone">
         <div>
           <div class="drop-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/><path d="M4 16h5l2 3h2l2-3h5v5H4z"/></svg>
           </div>
           <p class="drop-title" id="dropTitle" data-i18n="dropTitle">DOCX / XLSX / PPTXをここにドロップ</p>
           <p class="drop-sub" id="dropSub" data-i18n="dropSub">またはファイルを選択してください</p>
-          <button class="button primary" id="pickFileButton" type="button">
+          <button class="button primary" id="pickFileButton" type="button" aria-describedby="dropSub">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6l2 2h8v10H4z"/></svg><span data-i18n="pickFile">ファイルを選択</span>
           </button>
-          <input class="sr-only" id="fileInput" type="file" accept=".docx,.xlsx,.pptx,.docm,.xlsm,.pptm,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-word.document.macroEnabled.12,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.ms-powerpoint.presentation.macroEnabled.12">
+          <input class="sr-only" id="fileInput" type="file" accept=".docx,.xlsx,.pptx,.docm,.xlsm,.pptm,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-word.document.macroEnabled.12,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.ms-powerpoint.presentation.macroEnabled.12" hidden>
         </div>
       </div>
     </section>
@@ -2384,7 +2384,9 @@
       ['dragenter','dragover'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); event.stopPropagation(); dropZone.classList.add('is-dragover'); }));
       ['dragleave','drop'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); event.stopPropagation(); dropZone.classList.remove('is-dragover'); }));
       dropZone.addEventListener('drop', event => handleFiles(event.dataTransfer?.files));
-      dropZone.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPicker(); } });
+      dropZone.addEventListener('click', event => {
+        if (!event.target.closest('button, input, a')) openPicker();
+      });
       document.addEventListener('dragover', event => event.preventDefault()); document.addEventListener('drop', event => { if (!dropZone.contains(event.target)) event.preventDefault(); });
       $('#languageButton').addEventListener('click', () => { language = language === 'ja' ? 'en' : 'ja'; writeStorage(storageKeys.language, language); applyLanguage(); });
       window.addEventListener('pagehide', () => { cancelActiveRead(); releaseCleanupOutput(); });

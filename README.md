@@ -242,3 +242,7 @@ Licensed under the [MIT License](LICENSE).
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
+
+## v1.2.1
+
+Office file selection now uses the visible picker for keyboard input. Tab skips invisible controls. Enter or Space opens the picker once.
