@@ -246,3 +246,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.2.1
 
 Office file selection now uses the visible picker for keyboard input. Tab skips invisible controls. Enter or Space opens the picker once.
+
+## v1.2.2
+
+The app name stays available as the main heading while you work. A named region makes it easier to navigate to result actions with assistive technology.

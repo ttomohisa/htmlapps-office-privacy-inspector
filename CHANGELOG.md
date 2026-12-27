@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.2] - 2026-12-27
+
+- The app name stays available as the main heading while you work. A named region makes it easier to navigate to result actions with assistive technology.
+
 ## [1.2.1] - 2026-12-26
 
 - Office file selection now uses the visible picker for keyboard input. Tab skips invisible controls. Enter or Space opens the picker once.
