@@ -8,6 +8,13 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(process.env.OFFICE_TEST_HTML || path.join(root, 'src/index.template.html'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
 
+test('every static Japanese translation matches the initialized UI', t => {
+  const a = app({ savedLanguage: 'ja' }); t.after(a.close);
+  const initial = new a.w.DOMParser().parseFromString(html, 'text/html');
+  const labels = doc => Array.from(doc.querySelectorAll('[data-i18n]'), el => [el.dataset.i18n, el.textContent]);
+  assert.deepEqual(labels(initial), labels(a.w.document));
+});
+
 test('Japanese hero is concise, explanatory and not duplicated above the file picker', t => {
   const a = app({ savedLanguage: 'ja' }); t.after(a.close);
   const d = a.w.document;

@@ -82,6 +82,48 @@ test('blank, reserved and repeated JSON extensions become safe report names', as
   const input = a.w.document.querySelector('#reportFilenameInput'); const button = a.w.document.querySelector('#downloadReportButton');
   for (const [name, expected] of [[' . . ', 'inspection-summary.json'], ['CON', '_CON.json'], ['review.JSON.json', 'review.json'], ['private\\folder\u0000?', 'private-folder--.json']]) { input.value = name; button.click(); assert.equal(a.downloads.at(-1).filename, expected); }
 });
+test('cleaned Office downloads avoid Windows device names and retain the Office extension', async t => {
+  const a = app(); t.after(a.close);
+  await a.api.inspectSelectedFile(a.file('core-properties.xlsx'));
+  await a.api.createCleanedCopy();
+  const input = a.w.document.querySelector('#cleanupFilenameInput');
+  const button = a.w.document.querySelector('#downloadCleanedButton');
+  for (const name of ['CON', 'prn', 'Aux', 'NUL', 'COM1', 'com9', 'lpt1', 'LPT9', 'Con.review']) {
+    input.value = name; button.click();
+    assert.equal(a.downloads.at(-1).filename, '_' + name + '.xlsx');
+    assert.equal(input.value, '_' + name);
+  }
+  for (const name of ['CONTRACT', 'COM0', 'LPT10', 'team.review']) {
+    input.value = name; button.click();
+    assert.equal(a.downloads.at(-1).filename, name + '.xlsx');
+  }
+});
+
+test('a failed reinspection gives the same partial status in the toast, heading and live region', async t => {
+  const a = app(); t.after(a.close);
+  const d = a.w.document;
+  await a.api.inspectSelectedFile(a.file('core-properties.xlsx'));
+  await a.api.createCleanedCopy();
+  assert.equal(d.querySelector('#appToast').dataset.tone, 'success');
+  assert.equal(d.querySelector('#appToastMessage').textContent, 'Cleanup and reinspection complete');
+  a.w.console.error = () => {};
+  a.api.interceptInspection(() => Promise.reject(new Error(secret)));
+  for (const failure of [/reinspection could not be completed/, /再検査を完了できませんでした/]) {
+    await a.api.createCleanedCopy();
+    const title = d.querySelector('#cleanupCompletionTitle').textContent;
+    assert.match(title, failure);
+    assert.equal(d.querySelector('#appToast').dataset.tone, 'warning');
+    assert.equal(d.querySelector('#appToastMessage').textContent, title);
+    assert.equal(d.querySelector('#liveStatus').textContent, title);
+    assert.equal(d.querySelector('#cleanupAfterCount').textContent, '—');
+    d.querySelector('#downloadReportButton').click();
+    const json = await a.downloads.at(-1).blob.text();
+    assert.deepEqual(JSON.parse(json).cleanup, { status: 'reinspection_failed', after: null });
+    assert.ok(!json.includes(secret));
+    d.querySelector('#languageButton').click();
+  }
+});
+
 test('source replacement during cleanup restores the new source action label', async t => {
   const a = app(); t.after(a.close); const base = a.file('comments.docx'); let reads = 0; let release;
   const oldFile = { name: base.name, size: base.size, type: base.type, arrayBuffer: () => ++reads === 1 ? base.arrayBuffer() : new Promise(resolve => { release = resolve; }) };

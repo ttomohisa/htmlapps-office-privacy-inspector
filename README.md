@@ -27,7 +27,7 @@ Help and confirmation dialogs pause background scrolling. On short screens, scro
 - **Inspect common Office metadata** — Review Creator, Last Modified By, Company, Manager, editing time, Custom Properties, and other Core / Extended Properties.
 - **Check Word-specific information** — Find comments, tracked changes, hidden text, editing-session identifiers (RSID), external relationships, embedded objects, and Custom XML.
 - **Check Excel-specific information** — Find legacy cell notes, threaded comments (including replies, author details and cell references), Hidden / Very Hidden sheets, hidden rows and columns, external references, defined names, connections, Pivot / Slicer caches, embedded objects, and macro-related package data.
-- **Check PowerPoint-specific information** — Find comments, speaker notes including non-text images/shapes, hidden slides, off-slide objects, external relationships, embedded objects, Custom XML, and macro-related package data.
+- **Check PowerPoint-specific information** — Find comments, speaker notes including non-text images/shapes, hidden slides, off-slide objects even inside nested groups, external relationships, embedded objects, Custom XML, and macro-related package data.
 - **See actual findings near the summary** — The result summary includes representative values and previews instead of showing counts alone.
 - **Clean only supported items** — Remove selected metadata, selected Custom Properties, DOCX RSID/comments, and PPTX comments/speaker notes into a new copy.
 - **Reinspect automatically** — After cleanup, compare Before / After finding counts and review anything that remains.
@@ -119,6 +119,10 @@ Not supported:
 | Duplicate Relationship IDs | ✓ | ✓ | ✓ | Inspection only |
 | Partial optional-part inspection failures | ✓ | ✓ | ✓ | Inspection only |
 
+### Word hidden text and paragraph marks
+
+Word can hide a paragraph mark while leaving the text visible. The inspector lists text beside a hidden paragraph mark separately so you can check it in Word. It skips text explicitly set to visible. The JSON summary includes these candidates in the `hiddenText` count.
+
 ### Excel notes and threaded comments
 
 The inspector detects worksheet-linked legacy cell notes and threaded comments. Findings include the sheet/cell, text, and available author details; threaded replies and timestamps are also shown. Person records linked to the workbook are used to resolve modern comment authors. This is **inspection-only**: Excel comment and person parts are not removed. Broken/missing referenced comment or person XML makes the inspection partial and blocks cleanup. The downloaded summary JSON contains counts only, never the text, authors, or original file name. Unlinked/orphaned comment parts are not presented as worksheet comments.
@@ -140,6 +144,10 @@ Cleanup is enabled only when the package passes the app's reliability checks. Su
 - PPTX speaker notes for selected slides or all note slides; media used only by removed notes is removed, while media still referenced elsewhere is retained
 
 Only XML parts that need to change are rebuilt. Unchanged ZIP entries, including media and embedded binary files, are carried over without decoding their contents for inspection. After rebuilding, the generated package is parsed again before the completion result is shown.
+
+The before and after counts use the same categories as **Review**. Excel cell notes and threaded comments, including replies, remain in the copy and appear separately in the remaining findings. If reinspection fails, the app warns you and leaves the after count unknown. Check the copy in Office before sharing it.
+
+When you edit a download name, the app prefixes Windows device names such as `CON` with an underscore. For example, `CON` becomes `_CON.docx` for a Word copy or `_CON.json` for a summary.
 
 ## Publish with GitHub Pages
 

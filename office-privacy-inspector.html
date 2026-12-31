@@ -458,8 +458,8 @@
           <div class="drop-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/><path d="M4 16h5l2 3h2l2-3h5v5H4z"/></svg>
           </div>
-          <p class="drop-title" id="dropTitle" data-i18n="dropTitle">DOCX / XLSX / PPTXをここにドロップ</p>
-          <p class="drop-sub" id="dropSub" data-i18n="dropSub">またはファイルを選択してください</p>
+          <p class="drop-title" id="dropTitle" data-i18n="dropTitle">Officeファイルをここにドロップ</p>
+          <p class="drop-sub" id="dropSub" data-i18n="dropSub">DOCX / XLSX / PPTX、マクロ付き形式は検査のみ</p>
           <button class="button primary" id="pickFileButton" type="button" aria-describedby="dropSub">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6l2 2h8v10H4z"/></svg><span data-i18n="pickFile">ファイルを選択</span>
           </button>
@@ -526,7 +526,7 @@
     </section>
 
     <section class="panel section-panel" id="reportSection" hidden aria-labelledby="reportTitle">
-      <div class="section-heading"><div><h2 id="reportTitle" data-i18n="reportTitle">検査サマリーを保存</h2><p data-i18n="reportBody">件数・検査状況・クリーンアップの制限だけをJSONに保存します。元のファイル名や文書内の値は含めません。</p></div></div>
+      <div class="section-heading"><div><h2 id="reportTitle" data-i18n="reportTitle">検査サマリーを保存</h2><p data-i18n="reportBody">件数・検査状況・クリーンアップの制限だけをJSONに保存します。元のファイル名、作成者名、プロパティ値、コメント、ノート、パス、URL、エラー詳細は含めません。</p></div></div>
       <p class="cleanup-scope-note" data-i18n="reportCaveat">検出0件でも安全・匿名とは限りません。一部未検査の件数は不明として保存します。本文や画像は別途確認してください。</p>
       <label class="output-name-field"><span data-i18n="reportFilenameLabel">サマリーのファイル名</span><div class="output-name-control"><input id="reportFilenameInput" type="text" value="inspection-summary" maxlength="180" autocomplete="off" spellcheck="false" aria-describedby="reportFilenameHint"><span class="output-name-extension">.json</span></div></label>
       <p class="cleanup-scope-note" id="reportFilenameHint" data-i18n="reportFilenameHint">文書名は初期ファイル名にも使用しません。共有する場合は、入力した名前と件数も確認してください。</p>
@@ -556,7 +556,7 @@
 
     <section class="panel section-panel" id="docxSection" hidden aria-labelledby="docxSectionTitle">
       <div class="section-heading">
-        <div><h2 id="docxSectionTitle" data-i18n="docxSectionTitle">Word固有の確認項目</h2><p data-i18n="docxSectionBody">コメント、変更履歴、非表示テキスト、外部参照などを確認します。コメント・変更履歴・非表示テキスト・外部参照などは引き続き検出のみです。</p></div>
+        <div><h2 id="docxSectionTitle" data-i18n="docxSectionTitle">Word固有の確認項目</h2><p data-i18n="docxSectionBody">コメント、変更履歴、非表示テキスト、外部参照などを確認します。削除できるのはコメントと編集セッション情報です。削除後は自動で再検査します。</p></div>
         <span class="count-badge" id="docxSectionCount">0</span>
       </div>
       <div class="finding-list" id="docxFindingList"></div>
@@ -572,7 +572,7 @@
 
     <section class="panel section-panel" id="pptxSection" hidden aria-labelledby="pptxSectionTitle">
       <div class="section-heading">
-        <div><h2 id="pptxSectionTitle" data-i18n="pptxSectionTitle">PowerPoint固有の確認項目</h2><p data-i18n="pptxSectionBody">コメント、発表者ノート、非表示スライド、スライド外オブジェクトなどを確認します。コメント・変更履歴・非表示テキスト・外部参照などは引き続き検出のみです。</p></div>
+        <div><h2 id="pptxSectionTitle" data-i18n="pptxSectionTitle">PowerPoint固有の確認項目</h2><p data-i18n="pptxSectionBody">コメント、発表者ノート、非表示スライド、スライド外のオブジェクトなどを確認します。コメントと発表者ノートは選んで削除でき、削除後は自動で再検査します。</p></div>
         <span class="count-badge" id="pptxSectionCount">0</span>
       </div>
       <div class="finding-list" id="pptxFindingList"></div>
@@ -602,11 +602,14 @@
       <div id="cleanupEmpty" class="empty-copy" hidden data-i18n="cleanupEmpty">この版で削除できる情報は見つかりませんでした。</div>
       <div id="cleanupBlocked" class="cleanup-blocked" hidden></div>
       <div id="cleanupControls">
-        <div class="cleanup-actions">
-          <button class="button primary" id="createCleanedButton" type="button" data-i18n="createCleaned">クリーンアップしてコピーを作成</button>
-          <span class="cleanup-selection-count" id="cleanupSelectionCount">—</span>
+        <!-- Keep the sticky action bar within the selection area so it cannot cover the result. -->
+        <div>
+          <div class="cleanup-actions">
+            <button class="button primary" id="createCleanedButton" type="button" data-i18n="createCleaned">クリーンアップしてコピーを作成</button>
+            <span class="cleanup-selection-count" id="cleanupSelectionCount">—</span>
+          </div>
+          <div class="cleanup-list" id="cleanupList"></div>
         </div>
-        <div class="cleanup-list" id="cleanupList"></div>
         <p class="cleanup-scope-note" data-i18n="cleanupScopeNote">変更履歴、非表示シート、外部参照などは変更されません。</p>
         <div class="cleanup-output" id="cleanupOutput" hidden>
           <strong id="cleanupCompletionTitle" data-i18n="cleanupReady">クリーンアップして再検査しました</strong>
@@ -664,13 +667,13 @@
   </main>
 
   <div class="mobile-result-actions" id="mobileResultActions" hidden role="region" data-i18n-aria-label="resultActions" aria-label="結果の操作">
-    <button class="button" id="mobileFindingsButton" type="button" data-i18n="viewFindings">確認項目</button>
+    <button class="button" id="mobileFindingsButton" type="button" data-i18n="viewFindings">確認項目を見る</button>
     <button class="button primary" id="mobileCleanupButton" type="button" data-i18n="createCleanedShort">クリーンアップ</button>
   </div>
 
   <footer data-bk-footer>
     <div class="footer-inner">
-      <div class="footer-meta"><span>v1.2.2</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div>
+      <div class="footer-meta"><span>v1.2.3</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div>
       <a class="footer-link" href="https://github.com/ttomohisa/htmlapps-office-privacy-inspector" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
     </div>
   </footer>
@@ -705,11 +708,11 @@
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
 
       <ol>
-        <li data-i18n="helpStep1">DOCX / XLSX / PPTXを選択するか、画面へドロップします。</li>
-        <li data-i18n="helpStep2">作成者情報、文書情報、カスタムプロパティを確認します。</li>
-        <li data-i18n="helpStep3">削除対象を選んでクリーンアップ済みコピーを作成します。生成後は自動で再検査し、削除前 / 削除後と残っている確認項目を表示します。元ファイルは上書きしません。</li>
+        <li data-i18n="helpStep1">DOCX / XLSX / PPTXを選択するか、画面へドロップします。DOCM / XLSM / PPTMは検査のみ対応です。</li>
+        <li data-i18n="helpStep2">作成者情報などを確認します。DOCX / XLSX / PPTXでは各形式固有の確認項目も表示します。</li>
+        <li data-i18n="helpStep3">削除する項目を選び、コピーを作成します。元ファイルは上書きしません。再検査後に削除前後の件数と残った項目を確認します。再検査が完了しなかった場合は、保存前にOfficeアプリで内容を確認してください。</li>
       </ol>
-      <p data-i18n="helpReport">「検査サマリーを保存」で件数のみのJSONを保存できます。クリーンアップ後は再検査が完了した場合に削除前後の件数を含みます。0件は安全・匿名の保証ではありません。</p>
+      <p data-i18n="helpReport">「検査サマリーを保存」で件数のみのJSONを保存できます。クリーンアップ後は再検査が完了した場合に削除前後の件数を含みます。未検査や対象外の件数はnull（不明）です。0件は安全・匿名の保証ではありません。</p>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
       <p data-i18n="helpPrivacyBody">Officeファイルの読み込みと解析はブラウザ内で行われ、このアプリから外部サーバーへ送信されません。実行時の外部通信もCSPで無効化しています。</p>
       <h3 data-i18n="helpChecksTitle">現在確認できるもの</h3>
@@ -717,15 +720,15 @@
         <li data-i18n="helpCheck1">Core Properties（作成者、最終更新者、作成日時、最終印刷日時など）</li>
         <li data-i18n="helpCheck2">Extended Properties（会社名、管理者名、編集時間、Officeアプリ情報など）</li>
         <li data-i18n="helpCheck3">Custom Properties（独自プロパティ名・型・値）</li>
-        <li data-i18n="helpCheck4">DOCX: コメント、変更履歴、非表示テキスト、編集セッション情報、外部参照、埋め込み要素、Custom XML</li>
-        <li data-i18n="helpCheck5">XLSX: セルのメモ（旧形式のコメント）、スレッド形式のコメント、非表示シート、外部参照、定義名、接続、Pivot / Slicer Cache、埋め込み要素</li>
-        <li data-i18n="helpCheck6">PPTX: コメント、発表者ノート、非表示スライド、スライド外オブジェクト、外部参照、埋め込み要素、Custom XML、Macro関連part</li>
+        <li data-i18n="helpCheck4">DOCX: コメント、変更履歴、非表示テキスト、段落記号が非表示のテキスト、編集セッション情報、外部参照、埋め込み要素、Custom XML</li>
+        <li data-i18n="helpCheck5">XLSX: セルのメモ（旧形式のコメント）、スレッド形式のコメント、非表示 / Very Hiddenシート、非表示行列、外部参照、定義名、接続、ピボット / スライサーのキャッシュ、埋め込み要素、マクロ関連データ</li>
+        <li data-i18n="helpCheck6">PPTX: コメント、発表者ノート、非表示スライド、グループ内を含むスライド外のオブジェクト、外部参照、埋め込み要素、Custom XML、マクロ関連データ</li>
       </ul>
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
       <ul>
         <li data-i18n="helpNote1">本文や画像内の機密情報は自動判定しません。変更履歴、非表示シート、外部参照、Excelのメモ・コメントは削除しません。Word・PowerPointのコメントと発表者ノートは選択した場合だけ削除します。</li>
         <li data-i18n="helpNote2">今回の検査で何も見つからなくても、ファイル内に機密情報が存在しないことを保証するものではありません。</li>
-        <li data-i18n="helpNote3">暗号化・パスワード保護されたOfficeファイルや旧形式の DOC / XLS / PPT には対応していません。</li>
+        <li data-i18n="helpNote3">暗号化・パスワード保護されたOfficeファイルや旧形式の DOC / XLS / PPT には対応していません。署名・マクロ関連データ・一部解析失敗などがあるファイルは検査のみに切り替えます。</li>
       </ul>
       <p class="dialog-note" data-i18n="helpOffline">配布用の dist/index.html は単体で開ける構成です。</p>
       <!-- APP:HELP:END -->
@@ -736,9 +739,9 @@
           <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <dl class="about-list">
-          <div class="about-row"><dt><span data-bk-ja>バージョン</span><span data-bk-en>Version</span></dt><dd id="buildVersion">1.2.2</dd></div>
+          <div class="about-row"><dt><span data-bk-ja>バージョン</span><span data-bk-en>Version</span></dt><dd id="buildVersion">1.2.3</dd></div>
           <div class="about-row"><dt><span data-bk-ja>本体ライセンス</span><span data-bk-en>App license</span></dt><dd>MIT License</dd></div>
-          <div class="about-row"><dt><span data-bk-ja>生成日時</span><span data-bk-en>Built</span></dt><dd id="builtAt">2026-12-27 13:58 UTC</dd></div>
+          <div class="about-row"><dt><span data-bk-ja>生成日時</span><span data-bk-en>Built</span></dt><dd id="builtAt">2026-12-31 23:21 UTC</dd></div>
           <div class="about-row"><dt><span data-bk-ja>同梱ライブラリ数</span><span data-bk-en>Bundled libraries</span></dt><dd><span id="dependencyCount"></span></dd></div>
         </dl>
         <details class="license-details" data-bk-license>
@@ -765,7 +768,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
         </details>
-        <div data-bk-info data-name="Office Privacy Inspector" data-version="1.2.2" data-built="2026-12-27 13:58 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Office Privacy Inspector" data-version="1.2.3" data-built="2026-12-31 23:21 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-office-privacy-inspector" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-office-privacy-inspector</a></div>
           <div class="bk-actions">
@@ -785,8 +788,8 @@ SOFTWARE.</pre>
     (() => {
       'use strict';
 
-      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Office Privacy Inspector","nameJa":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.2","description":"Inspect privacy-related metadata and hidden information in Office Open XML files, surface actual findings clearly, offer accessible cleanup actions, and keep risky packages inspection-only in the browser.","descriptionJa":"Office Open XMLファイルのメタデータや非表示情報を確認し、見つかった内容を分かりやすく表示して、共有前の確認と安全なクリーンアップを迷わず進められるようにします。書き換えが安全でないファイルは検査のみに切り替えます。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-office-privacy-inspector"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-27T13:58:57.0001646Z","app":{"name":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.2"},"dependencies":[]};
+      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Office Privacy Inspector","nameJa":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.3","description":"Inspect privacy-related metadata and hidden information in Office Open XML files, surface actual findings clearly, offer accessible cleanup actions, and keep risky packages inspection-only in the browser.","descriptionJa":"Office Open XMLファイルのメタデータや非表示情報を確認し、見つかった内容を分かりやすく表示して、共有前の確認と安全なクリーンアップを迷わず進められるようにします。書き換えが安全でないファイルは検査のみに切り替えます。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-office-privacy-inspector"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-31T23:21:42.9201945Z","app":{"name":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.3"},"dependencies":[]};
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();
       const assetByteCache = new Map();
@@ -842,13 +845,14 @@ SOFTWARE.</pre>
           resetConfirmTitle: '作業をリセットしますか？', resetConfirmBody: '現在の検査結果を閉じて、ファイル未選択の状態に戻します。元のOfficeファイルは変更されません。', resetConfirmAction: 'リセット', cancel: 'キャンセル', confirmTitle: '確認', confirmAction: '実行する',
           loadedToast: '検査が完了しました', resetToast: '検査結果をリセットしました',
           flagged: '確認推奨', noReviewItems: '共有前に確認したいメタデータはありません。', noDocumentItems: '表示できる文書情報はありません。', noCustomItems: 'カスタムプロパティはありません。', noDocxItems: 'Word固有の確認項目は見つかりませんでした。', noXlsxItems: 'Excel固有の確認項目は見つかりませんでした。', noPptxItems: 'PowerPoint固有の確認項目は見つかりませんでした。',
+          docxHiddenMark: '段落記号が非表示のテキスト', docxHiddenMarkSummary: '段落記号に非表示の設定があります。本文は表示される場合があるため、Wordで確認してください。',
           docxComments: 'コメント', docxCommentsSummary: 'コメント本文と作成者情報が残っています。', docxTracked: '変更履歴', docxTrackedSummary: '挿入・削除・移動・書式変更などの校閲情報があります。', docxHiddenText: '非表示テキスト', docxHiddenTextSummary: '通常表示では見えないテキストがあります。', docxRsid: '編集セッション情報', docxRsidSummary: 'Wordの編集セッションを識別する情報が残っています。', docxExternal: '外部参照', docxExternalSummary: '外部URL、ローカルパス、外部テンプレートなどへの参照があります。', docxEmbedded: '埋め込み要素', docxEmbeddedSummary: '文書内に埋め込まれたファイルまたはオブジェクトがあります。', docxCustomXml: 'Custom XML', docxCustomXmlSummary: '文書機能に使われる可能性があるCustom XMLがあります。',
           xlsxThreadedComments: 'スレッド形式のコメント', xlsxThreadedCommentsSummary: '返信や投稿者情報を含むコメントがあります。', xlsxCellNotes: 'セルのメモ（旧形式）', xlsxCellNotesSummary: 'セルにメモと作成者情報が残っています。', xlsxReply: '返信',
           xlsxHiddenSheets: '非表示のシート', xlsxHiddenSheetsSummary: '通常表示されないシートがあります。Very Hiddenシートも含めて確認してください。', xlsxHiddenRowsCols: '非表示の行・列', xlsxHiddenRowsColsSummary: 'シート内に非表示の行または列があります。', xlsxExternal: '外部参照', xlsxExternalSummary: '外部ブック、URL、ローカルパスなどへの参照があります。', xlsxDefinedNames: '定義名', xlsxDefinedNamesSummary: '非表示、外部参照、またはローカルパスを含む定義名があります。', xlsxConnections: '外部データ接続', xlsxConnectionsSummary: 'ブック内に外部データ接続の設定があります。', xlsxCaches: 'ピボット / スライサーのキャッシュ', xlsxCachesSummary: 'Pivot TableやSlicerに関連するキャッシュがあります。', xlsxEmbedded: '埋め込み要素', xlsxEmbeddedSummary: 'ブック内に埋め込まれたファイルまたはオブジェクトがあります。', xlsxMacroParts: 'マクロ関連データ', xlsxMacroPartsSummary: '通常のXLSXでは想定されにくいVBA / ActiveX関連partがあります。',
           pptxComments: 'コメント', pptxCommentsSummary: 'スライドにコメント本文や作成者情報が残っています。', pptxNotes: '発表者ノート', pptxNonTextNote: '画像・図形などの文字以外の内容があります', pptxNotesSummary: 'スライドに発表者ノートがあります。共有前に内容を確認してください。', pptxHiddenSlides: '非表示スライド', pptxHiddenSlidesSummary: '通常のスライドショーで表示されないスライドがあります。', pptxOffSlide: 'スライド外オブジェクト', pptxOffSlideSummary: 'スライド範囲の外側にはみ出したオブジェクトがあります。', pptxExternal: '外部参照', pptxExternalSummary: '外部URL、ローカルパス、画像などへの参照があります。', pptxEmbedded: '埋め込み要素', pptxEmbeddedSummary: 'プレゼンテーション内に埋め込まれたファイルまたはオブジェクトがあります。', pptxCustomXml: 'Custom XML', pptxCustomXmlSummary: 'プレゼンテーション機能に使われる可能性があるCustom XMLがあります。', pptxMacroParts: 'マクロ関連データ', pptxMacroPartsSummary: '通常のPPTXでは想定されにくいVBA / ActiveX関連partがあります。',
           detailSheet: 'シート', detailState: '状態', detailRows: '非表示行', detailColumns: '非表示列', detailCell: '使用場所', detailFormula: '数式', detailName: '名前', detailScope: '範囲', detailSource: '参照元', detailProvider: 'プロバイダー', detailConnectionString: '接続文字列', detailPresentMasked: '存在します（内容は非表示）', detailPivotCache: 'Pivot Cache', detailSlicerCache: 'Slicer Cache', detailHidden: '非表示', detailVisible: '表示', detailWorkbook: 'ブック全体', detailSlide: 'スライド', detailTitle: 'タイトル', detailNotes: 'ノート', detailObject: 'オブジェクト', detailPosition: '位置', detailBounds: '範囲', detailThread: 'スレッド', detailAssignedTo: '割り当て先',
           detailAuthor: '作成者', detailDate: '日時', detailText: '内容', detailType: '種類', detailPart: '場所', detailTarget: '参照先', detailNamespace: '名前空間', detailSize: 'サイズ', detailUnique: '異なる値', detailCharacters: '推定文字数', detailAuthors: '作成者', detailExternalTemplate: '外部テンプレート', detailHyperlink: '外部リンク', detailExternalImage: '外部画像', detailRelationship: '外部参照', detailEmbedded: '埋め込みファイル', detailMore: 'ほか {count} 件',
-          helpBasicsTitle: '基本操作', helpStep1: 'DOCX / XLSX / PPTXを選択するか、画面へドロップします。DOCM / XLSM / PPTMは検査のみ対応です。', helpStep2: '作成者情報などを確認します。DOCX / XLSX / PPTXでは各形式固有の確認項目も表示します。', helpStep3: '削除対象を選んでクリーンアップ済みコピーを作成します。生成後は自動で再検査し、削除前 / 削除後と残っている確認項目を表示します。元ファイルは上書きしません。', helpPrivacyTitle: 'プライバシー', helpPrivacyBody: 'Officeファイルの読み込みと解析はブラウザ内で行われ、このアプリから外部サーバーへ送信されません。実行時の外部通信もCSPで無効化しています。', helpChecksTitle: '現在確認できるもの', helpCheck1: 'Core Properties（作成者、最終更新者、作成日時、最終印刷日時など）', helpCheck2: 'Extended Properties（会社名、管理者名、編集時間、Officeアプリ情報など）', helpCheck3: 'Custom Properties（独自プロパティ名・型・値）', helpCheck4: 'DOCX: コメント、変更履歴、非表示テキスト、編集セッション情報、外部参照、埋め込み要素、Custom XML', helpCheck5: 'XLSX: セルのメモ（旧形式のコメント）、スレッド形式のコメント、非表示 / Very Hiddenシート、非表示行列、外部参照、定義名、接続、ピボット / スライサーのキャッシュ、埋め込み要素、マクロ関連データ', helpCheck6: 'PPTX: コメント、発表者ノート、非表示スライド、スライド外オブジェクト、外部参照、埋め込み要素、Custom XML、マクロ関連データ', helpNotesTitle: '注意事項', helpNote1: '本文や画像内の機密情報は自動判定しません。変更履歴、非表示シート、外部参照、Excelのメモ・コメントは削除しません。Word・PowerPointのコメントと発表者ノートは選択した場合だけ削除します。', helpNote2: '今回の検査で何も見つからなくても、ファイル内に機密情報が存在しないことを保証するものではありません。', helpNote3: '暗号化・パスワード保護されたOfficeファイルや旧形式の DOC / XLS / PPT には対応していません。署名・マクロ関連データ・一部解析失敗などがあるファイルは検査のみに切り替えます。', helpOffline: '配布用の dist/index.html は単体で開ける構成です。',
+          helpBasicsTitle: '基本操作', helpStep1: 'DOCX / XLSX / PPTXを選択するか、画面へドロップします。DOCM / XLSM / PPTMは検査のみ対応です。', helpStep2: '作成者情報などを確認します。DOCX / XLSX / PPTXでは各形式固有の確認項目も表示します。', helpStep3: '削除する項目を選び、コピーを作成します。元ファイルは上書きしません。再検査後に削除前後の件数と残った項目を確認します。再検査が完了しなかった場合は、保存前にOfficeアプリで内容を確認してください。', helpPrivacyTitle: 'プライバシー', helpPrivacyBody: 'Officeファイルの読み込みと解析はブラウザ内で行われ、このアプリから外部サーバーへ送信されません。実行時の外部通信もCSPで無効化しています。', helpChecksTitle: '現在確認できるもの', helpCheck1: 'Core Properties（作成者、最終更新者、作成日時、最終印刷日時など）', helpCheck2: 'Extended Properties（会社名、管理者名、編集時間、Officeアプリ情報など）', helpCheck3: 'Custom Properties（独自プロパティ名・型・値）', helpCheck4: 'DOCX: コメント、変更履歴、非表示テキスト、段落記号が非表示のテキスト、編集セッション情報、外部参照、埋め込み要素、Custom XML', helpCheck5: 'XLSX: セルのメモ（旧形式のコメント）、スレッド形式のコメント、非表示 / Very Hiddenシート、非表示行列、外部参照、定義名、接続、ピボット / スライサーのキャッシュ、埋め込み要素、マクロ関連データ', helpCheck6: 'PPTX: コメント、発表者ノート、非表示スライド、グループ内を含むスライド外のオブジェクト、外部参照、埋め込み要素、Custom XML、マクロ関連データ', helpNotesTitle: '注意事項', helpNote1: '本文や画像内の機密情報は自動判定しません。変更履歴、非表示シート、外部参照、Excelのメモ・コメントは削除しません。Word・PowerPointのコメントと発表者ノートは選択した場合だけ削除します。', helpNote2: '今回の検査で何も見つからなくても、ファイル内に機密情報が存在しないことを保証するものではありません。', helpNote3: '暗号化・パスワード保護されたOfficeファイルや旧形式の DOC / XLS / PPT には対応していません。署名・マクロ関連データ・一部解析失敗などがあるファイルは検査のみに切り替えます。', helpOffline: '配布用の dist/index.html は単体で開ける構成です。',
           cleanupSectionTitle: 'クリーンアップする情報を選択', cleanupSectionBody: '安全性の高いメタデータや、確認したコメント・発表者ノートを選んで削除し、元ファイルとは別のコピーを作成します。', cleanupEmpty: 'この版で削除できる情報は見つかりませんでした。', cleanupBlockedSignature: 'デジタル署名があるため、このファイルは検査のみです。書き換えると署名の有効性に影響する可能性があります。', cleanupBlockedMacro: 'マクロ / ActiveX関連データがあるため、安全側でこのファイルは検査のみにしています。', cleanupBlockedPartial: '一部の情報を確認できなかったため、このファイルは検査のみにしています。確認できない部分を安全とは判定しません。', cleanupBlockedRelationships: 'Relationshipの重複があるため、安全に再構築できると判断できません。このファイルは検査のみです。', cleanupBlockedGeneric: 'ファイル構造を安全に書き換えられると判断できないため、このファイルは検査のみです。', cleanupScopeNote: '変更履歴、非表示シート、外部参照などは変更されません。', cleanupGroupMetadata: '基本メタデータ', cleanupGroupCustom: 'カスタムプロパティ', cleanupGroupWord: 'Wordの編集情報', cleanupRsid: '編集セッション情報', cleanupRsidValue: '{count}件のRSID情報', createCleaned: 'クリーンアップしてコピーを作成', cleanupSelected: '{selected} / {total}項目を選択', cleanupWorking: 'クリーンアップして再検査中…', cleanupReady: 'クリーンアップして再検査しました', cleanupPartialTitle: 'クリーンアップ済みコピーを作成しましたが、再検査を完了できませんでした', cleanupReinspectionWarning: 'クリーンアップ済みコピーは作成できましたが、再検査を完了できませんでした。保存前にOfficeアプリでも内容を確認してください。', cleanupOutputMeta: '{name} · {size}', cleanupBefore: '削除前の確認項目', cleanupAfter: '削除後の確認項目', cleanupRemoved: '削除できた確認項目', cleanupRemainingTitle: '残っている確認項目', cleanupRemainingMetadata: '基本メタデータ', cleanupRemainingNone: '今回の検査項目では、残っている確認項目はありません。', cleanupRemainingUnknown: '再検査を完了できなかったため、残っている確認項目を表示できません。', cleanupFilenameLabel: '保存ファイル名', cleanupFilenameHint: '拡張子は元のOffice形式のまま保存されます。', downloadCleaned: 'クリーンアップ済みOfficeファイルを保存', cleanupCreatedToast: 'クリーンアップと再検査が完了しました', cleanupSaveStarted: '保存を開始しました: {name}', cleanupSavedToast: '保存を開始しました', cleanupNothingSelected: '削除する情報を1つ以上選択してください。', cleanupFailed: 'クリーンアップ済みコピーを作成できませんでした。', cleanupCoreCreator: '作成者', cleanupCoreLastModifiedBy: '最終更新者', cleanupCoreLastPrinted: '最終印刷日時', cleanupExtCompany: '会社名', cleanupExtManager: '管理者名', cleanupExtTotalTime: '総編集時間', cleanupComments: 'コメントをすべて削除', cleanupCommentsValue: '{count}件のコメント。本文と作成者情報を削除します。', cleanupGroupPowerPoint: 'PowerPointのコメント / ノート', cleanupAllNotes: '発表者ノートをすべて削除', cleanupAllNotesValue: '{count}枚のスライドに発表者ノートがあります。', cleanupNoteSlide: 'Slide {slide} の発表者ノート', cleanupConfirmTitle: '削除内容を確認', cleanupConfirmCommentsBody: '選択したコピーからコメント本文と作成者情報をすべて削除します。元ファイルは変更されません。続けますか？', cleanupConfirmNotesBody: '選択したコピーから発表者ノートをすべて削除します。元ファイルは変更されません。続けますか？', cleanupConfirmMixedBody: '選択したコピーからコメントと発表者ノートをまとめて削除します。元ファイルは変更されません。続けますか？', cleanupConfirmAction: '削除してコピーを作成',
           buildInfo: 'ビルド情報', appVersion: 'アプリバージョン', builtAt: '生成日時', dependencies: '内包依存数', footer: 'Officeファイルの検査はブラウザー内で完結',
           coreTitle: 'タイトル', coreSubject: '件名', coreCreator: '作成者', coreKeywords: 'キーワード', coreDescription: '説明', coreLastModifiedBy: '最終更新者', coreRevision: 'リビジョン', coreCreated: '作成日時', coreModified: '更新日時', coreLastPrinted: '最終印刷日時', coreCategory: 'カテゴリ', coreContentStatus: 'コンテンツの状態', coreIdentifier: '識別子', coreLanguage: '言語', coreVersion: '文書バージョン',
@@ -867,13 +871,14 @@ SOFTWARE.</pre>
           tryAnother: 'Choose another file', errorDetails: 'Technical details', errorNotOfficeTitle: 'This could not be read as an Office file', errorNotOfficeBody: 'Choose a DOCX / XLSX / PPTX file. DOCM / XLSM / PPTM are inspection-only.', errorBrokenTitle: 'Could not read this file', errorBrokenBody: 'The Office file may be damaged or use an unsupported format.', errorEncryptedTitle: 'This Office file is password protected', errorEncryptedBody: 'Encrypted Office files are not supported at this time.', errorMacroTitle: 'This Office file contains macros', errorMacroBody: 'DOCM / XLSM / PPTM are inspection-only. Cleanup is disabled whenever macro / ActiveX-related data is present.', errorBrowserTitle: 'This browser cannot expand the Office file', errorBrowserBody: 'Try a current browser such as Chrome or Edge that supports DecompressionStream.', errorTooLargeTitle: 'This file could not be processed in the browser', errorTooLargeBody: 'The file or embedded data may have exceeded available memory.',
           resetConfirmTitle: 'Reset this inspection?', resetConfirmBody: 'Close the current inspection result and return to the file selection screen. The original Office file is not modified.', resetConfirmAction: 'Reset', cancel: 'Cancel', confirmTitle: 'Confirm', confirmAction: 'Continue',
           loadedToast: 'Inspection complete', resetToast: 'Inspection reset', flagged: 'Review', noReviewItems: 'No metadata requiring review was found.', noDocumentItems: 'No document information is available.', noCustomItems: 'No custom properties were found.', noDocxItems: 'No Word-specific findings were detected.', noXlsxItems: 'No Excel-specific findings were detected.', noPptxItems: 'No PowerPoint-specific findings were detected.',
+          docxHiddenMark: 'Text beside a hidden paragraph mark', docxHiddenMarkSummary: 'The paragraph mark is hidden. Check the text in Word, as the text itself may still be visible.',
           docxComments: 'Comments', docxCommentsSummary: 'Comment text and author information remain in the file.', docxTracked: 'Tracked changes', docxTrackedSummary: 'Insertions, deletions, moves, or formatting/property revisions are present.', docxHiddenText: 'Hidden text', docxHiddenTextSummary: 'Text hidden from normal display is present.', docxRsid: 'Editing session information', docxRsidSummary: 'Word editing session identifiers are present.', docxExternal: 'External references', docxExternalSummary: 'References to external URLs, local paths, or templates are present.', docxEmbedded: 'Embedded content', docxEmbeddedSummary: 'Embedded files or objects are stored in the document.', docxCustomXml: 'Custom XML', docxCustomXmlSummary: 'Custom XML that may support document features is present.',
           xlsxThreadedComments: 'Threaded comments', xlsxThreadedCommentsSummary: 'Cell comments and replies may include text and author details.', xlsxCellNotes: 'Cell notes (legacy comments)', xlsxCellNotesSummary: 'Legacy cell notes and their authors are present.', xlsxReply: 'Reply',
           xlsxHiddenSheets: 'Hidden sheets', xlsxHiddenSheetsSummary: 'Sheets hidden from normal workbook view are present, including any Very Hidden sheets.', xlsxHiddenRowsCols: 'Hidden rows / columns', xlsxHiddenRowsColsSummary: 'One or more worksheets contain hidden rows or columns.', xlsxExternal: 'External references', xlsxExternalSummary: 'References to external workbooks, URLs, or local paths are present.', xlsxDefinedNames: 'Defined names', xlsxDefinedNamesSummary: 'Defined names that are hidden or reference external/local resources are present.', xlsxConnections: 'External data connections', xlsxConnectionsSummary: 'Workbook data connection settings are present.', xlsxCaches: 'Pivot / slicer caches', xlsxCachesSummary: 'Cache parts related to PivotTables or slicers are present.', xlsxEmbedded: 'Embedded content', xlsxEmbeddedSummary: 'Embedded files or objects are stored in the workbook.', xlsxMacroParts: 'Macro-related data', xlsxMacroPartsSummary: 'VBA or ActiveX-related parts that are unusual for a normal XLSX file are present.',
           pptxComments: 'Comments', pptxCommentsSummary: 'Slide comments, comment text, or author information remain in the presentation.', pptxNotes: 'Speaker notes', pptxNonTextNote: 'Contains images, shapes or other non-text content', pptxNotesSummary: 'One or more slides contain speaker notes that should be reviewed before sharing.', pptxHiddenSlides: 'Hidden slides', pptxHiddenSlidesSummary: 'Slides hidden from the normal slide show are present.', pptxOffSlide: 'Off-slide objects', pptxOffSlideSummary: 'Objects extend beyond the slide canvas and may contain content that is easy to overlook.', pptxExternal: 'External references', pptxExternalSummary: 'References to external URLs, local paths, images, or other resources are present.', pptxEmbedded: 'Embedded content', pptxEmbeddedSummary: 'Embedded files or objects are stored in the presentation.', pptxCustomXml: 'Custom XML', pptxCustomXmlSummary: 'Custom XML that may support presentation features is present.', pptxMacroParts: 'Macro-related data', pptxMacroPartsSummary: 'VBA or ActiveX-related parts that are unusual for a normal PPTX file are present.',
           detailSheet: 'Sheet', detailState: 'State', detailRows: 'Hidden rows', detailColumns: 'Hidden columns', detailCell: 'Used at', detailFormula: 'Formula', detailName: 'Name', detailScope: 'Scope', detailSource: 'Source', detailProvider: 'Provider', detailConnectionString: 'Connection string', detailPresentMasked: 'Present (content hidden)', detailPivotCache: 'Pivot cache', detailSlicerCache: 'Slicer cache', detailHidden: 'Hidden', detailVisible: 'Visible', detailWorkbook: 'Workbook', detailSlide: 'Slide', detailTitle: 'Title', detailNotes: 'Notes', detailObject: 'Object', detailPosition: 'Position', detailBounds: 'Bounds', detailThread: 'Thread', detailAssignedTo: 'Assigned to',
           detailAuthor: 'Author', detailDate: 'Date', detailText: 'Text', detailType: 'Type', detailPart: 'Part', detailTarget: 'Target', detailNamespace: 'Namespace', detailSize: 'Size', detailUnique: 'Unique values', detailCharacters: 'Estimated characters', detailAuthors: 'Authors', detailExternalTemplate: 'External template', detailHyperlink: 'External hyperlink', detailExternalImage: 'External image', detailRelationship: 'External reference', detailEmbedded: 'Embedded file', detailMore: '{count} more',
-          helpBasicsTitle: 'Basics', helpStep1: 'Choose a DOCX / XLSX / PPTX file or drop it onto the page. DOCM / XLSM / PPTM are inspection-only.', helpStep2: 'Review author metadata and document information. DOCX / XLSX / PPTX files also show format-specific findings.', helpStep3: 'Choose what to remove and create a cleaned copy. The generated file is automatically reinspected to show Before / After counts and remaining findings. The original file is not overwritten.', helpPrivacyTitle: 'Privacy', helpPrivacyBody: 'Office files are read and inspected inside the browser and are not sent to an external server by this app. Runtime network connections are also blocked by CSP.', helpChecksTitle: 'What this version checks', helpCheck1: 'Core Properties (creator, last editor, created date, last printed date, and more)', helpCheck2: 'Extended Properties (company, manager, editing time, Office application info, and more)', helpCheck3: 'Custom Properties (custom property name, type, and value)', helpCheck4: 'DOCX: comments, tracked changes, hidden text, editing session information, external references, embedded content, and Custom XML', helpCheck5: 'XLSX: cell notes (legacy comments), threaded comments, hidden / Very Hidden sheets, hidden rows and columns, external references, defined names, connections, Pivot / Slicer caches, embedded content, and macro-related parts', helpCheck6: 'PPTX: comments, speaker notes, hidden slides, off-slide objects, external references, embedded content, Custom XML, and macro-related parts', helpNotesTitle: 'Notes', helpNote1: 'Text and images are not automatically checked for confidentiality. Tracked changes, hidden sheets, external references, and Excel cell notes and comments are not removed. Word/PowerPoint comments and speaker notes are removed only when selected.', helpNote2: 'Finding nothing in this inspection does not guarantee that the file contains no confidential information.', helpNote3: 'Encrypted or password-protected Office files and legacy DOC / XLS / PPT formats are not supported. Files with signatures, macro-related data, or partial inspection failures are inspection-only.', helpOffline: 'The distributable dist/index.html is designed to open as a standalone file.',
+          helpBasicsTitle: 'Basics', helpStep1: 'Choose a DOCX / XLSX / PPTX file or drop it onto the page. DOCM / XLSM / PPTM are inspection-only.', helpStep2: 'Review author metadata and document information. DOCX / XLSX / PPTX files also show format-specific findings.', helpStep3: 'Choose what to remove and create a cleaned copy. The original file is not overwritten. Review the before and after counts and remaining findings. If reinspection fails, check the copy in Office before sharing it.', helpPrivacyTitle: 'Privacy', helpPrivacyBody: 'Office files are read and inspected inside the browser and are not sent to an external server by this app. Runtime network connections are also blocked by CSP.', helpChecksTitle: 'What this version checks', helpCheck1: 'Core Properties (creator, last editor, created date, last printed date, and more)', helpCheck2: 'Extended Properties (company, manager, editing time, Office application info, and more)', helpCheck3: 'Custom Properties (custom property name, type, and value)', helpCheck4: 'DOCX: comments, tracked changes, hidden text, text beside hidden paragraph marks, editing session information, external references, embedded content, and Custom XML', helpCheck5: 'XLSX: cell notes (legacy comments), threaded comments, hidden / Very Hidden sheets, hidden rows and columns, external references, defined names, connections, Pivot / Slicer caches, embedded content, and macro-related parts', helpCheck6: 'PPTX: comments, speaker notes, hidden slides, off-slide objects (including grouped objects), external references, embedded content, Custom XML, and macro-related parts', helpNotesTitle: 'Notes', helpNote1: 'Text and images are not automatically checked for confidentiality. Tracked changes, hidden sheets, external references, and Excel cell notes and comments are not removed. Word/PowerPoint comments and speaker notes are removed only when selected.', helpNote2: 'Finding nothing in this inspection does not guarantee that the file contains no confidential information.', helpNote3: 'Encrypted or password-protected Office files and legacy DOC / XLS / PPT formats are not supported. Files with signatures, macro-related data, or partial inspection failures are inspection-only.', helpOffline: 'The distributable dist/index.html is designed to open as a standalone file.',
           cleanupSectionTitle: 'Choose information to clean up', cleanupSectionBody: 'Remove selected safer metadata, reviewed comments, or speaker notes into a separate copy without overwriting the original file.', cleanupEmpty: 'No information removable by this version was found.', cleanupBlockedSignature: 'This file contains a digital signature, so it is inspection-only. Rewriting it may affect signature validity.', cleanupBlockedMacro: 'Macro / ActiveX-related data is present, so this file is kept inspection-only as a safety precaution.', cleanupBlockedPartial: 'Some information could not be inspected, so this file is inspection-only. Uninspected parts are not treated as safe.', cleanupBlockedRelationships: 'Duplicate Relationship IDs are present, so safe package rebuilding cannot be assumed. This file is inspection-only.', cleanupBlockedGeneric: 'This package cannot be confidently rewritten without risk, so it is inspection-only.', cleanupScopeNote: 'Tracked changes, hidden sheets, external references, and similar findings are not changed.', cleanupGroupMetadata: 'Basic metadata', cleanupGroupCustom: 'Custom properties', cleanupGroupWord: 'Word editing information', cleanupRsid: 'Editing session information', cleanupRsidValue: '{count} RSID entries', createCleaned: 'Create cleaned copy', cleanupSelected: '{selected} of {total} selected', cleanupWorking: 'Cleaning up and reinspecting…', cleanupReady: 'Cleanup and reinspection complete', cleanupPartialTitle: 'Cleaned copy created, but reinspection could not be completed', cleanupReinspectionWarning: 'The cleaned copy was created, but reinspection could not be completed. Review the file in an Office application before sharing it.', cleanupOutputMeta: '{name} · {size}', cleanupBefore: 'Findings before cleanup', cleanupAfter: 'Findings after cleanup', cleanupRemoved: 'Findings removed', cleanupRemainingTitle: 'Remaining findings', cleanupRemainingMetadata: 'Basic metadata', cleanupRemainingNone: 'No remaining findings were found by the current inspection.', cleanupRemainingUnknown: 'Remaining findings cannot be shown because reinspection did not complete.', cleanupFilenameLabel: 'Save file name', cleanupFilenameHint: 'The original Office file extension is kept.', downloadCleaned: 'Save cleaned Office file', cleanupCreatedToast: 'Cleanup and reinspection complete', cleanupSaveStarted: 'Save started: {name}', cleanupSavedToast: 'Save started', cleanupNothingSelected: 'Select at least one item to remove.', cleanupFailed: 'Could not create the cleaned copy.', cleanupCoreCreator: 'Creator', cleanupCoreLastModifiedBy: 'Last modified by', cleanupCoreLastPrinted: 'Last printed', cleanupExtCompany: 'Company', cleanupExtManager: 'Manager', cleanupExtTotalTime: 'Total editing time', cleanupComments: 'Remove all comments', cleanupCommentsValue: '{count} comments. Comment text and author information will be removed.', cleanupGroupPowerPoint: 'PowerPoint comments / notes', cleanupAllNotes: 'Remove all speaker notes', cleanupAllNotesValue: '{count} slides contain speaker notes.', cleanupNoteSlide: 'Speaker notes on Slide {slide}', cleanupConfirmTitle: 'Confirm removal', cleanupConfirmCommentsBody: 'All comment text and author information will be removed from the cleaned copy. The original file will not be changed. Continue?', cleanupConfirmNotesBody: 'All speaker notes will be removed from the cleaned copy. The original file will not be changed. Continue?', cleanupConfirmMixedBody: 'Comments and speaker notes will be removed from the cleaned copy. The original file will not be changed. Continue?', cleanupConfirmAction: 'Remove and create copy',
           buildInfo: 'Build information', appVersion: 'App version', builtAt: 'Built at', dependencies: 'Embedded dependencies', footer: 'Office file inspection stays in the browser',
           coreTitle: 'Title', coreSubject: 'Subject', coreCreator: 'Creator', coreKeywords: 'Keywords', coreDescription: 'Description', coreLastModifiedBy: 'Last modified by', coreRevision: 'Revision', coreCreated: 'Created', coreModified: 'Modified', coreLastPrinted: 'Last printed', coreCategory: 'Category', coreContentStatus: 'Content status', coreIdentifier: 'Identifier', coreLanguage: 'Language', coreVersion: 'Version',
@@ -903,8 +908,10 @@ SOFTWARE.</pre>
         const match = source.match(/^(.*?)(\.[^.]+)?$/);
         return { stem: match?.[1] || 'office-file', extension: match?.[2] || '' };
       }
-      function sanitizeOutputStem(value) {
-        return String(value || '').replace(/[\u0000-\u001f\u007f\/\\:*?"<>|]/g, '-').replace(/[. ]+$/g, '').trim().slice(0,180) || 'office-file-cleaned';
+      function sanitizeOutputStem(value, fallback = 'office-file-cleaned') {
+        const stem = String(value || '').replace(/[\u0000-\u001f\u007f\/\\:*?"<>|]/g, '-').trim().slice(0,180).replace(/[. ]+$/g, '') || fallback;
+        // Windows reserves device names even when another extension follows.
+        return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(stem) ? `_${stem}` : stem;
       }
       function outputFilename(name) {
         const parts = filenameParts(name);
@@ -1163,9 +1170,10 @@ SOFTWARE.</pre>
       }
       function parseCustomProperties(documentNode) {
         if (!documentNode) return [];
-        return Array.from(documentNode.getElementsByTagNameNS('*', 'property')).map(property => {
+        // Preserve the source position before filtering empty properties out of the UI.
+        return Array.from(documentNode.getElementsByTagNameNS('*', 'property')).map((property, xmlIndex) => {
           const valueNode = childElements(property)[0] || null;
-          return { name: property.getAttribute('name') || '', type: valueNode?.localName || valueNode?.nodeName?.split(':').pop() || '', value: (valueNode?.textContent || '').trim() };
+          return { xmlIndex, pid: property.getAttribute('pid'), name: property.getAttribute('name') || '', type: valueNode?.localName || valueNode?.nodeName?.split(':').pop() || '', value: (valueNode?.textContent || '').trim() };
         }).filter(item => item.name || item.value);
       }
       function attrByLocalName(element, localName) {
@@ -1177,6 +1185,9 @@ SOFTWARE.</pre>
         if (!element) return [];
         const source = element.children ? Array.from(element.children) : Array.from(element.childNodes || []).filter(node => node.nodeType === 1);
         return source;
+      }
+      function directChild(parent, name) {
+        return childElements(parent).find(node => node.localName === name) || null;
       }
       function textFromWordNode(node) {
         if (!node) return '';
@@ -1217,7 +1228,6 @@ SOFTWARE.</pre>
           const vanish = childElements(rPr).find(node => (node.localName || node.nodeName.split(':').pop()) === 'vanish');
           return vanish ? wordOnOffEnabled(vanish) : null;
         };
-        const directChild = (parent, name) => childElements(parent).find(node => (node.localName || node.nodeName.split(':').pop()) === name) || null;
         let defaultRunHidden = false;
         if (stylesDoc) {
           const defaults = Array.from(stylesDoc.getElementsByTagNameNS('*', 'rPrDefault'))[0] || null;
@@ -1242,11 +1252,6 @@ SOFTWARE.</pre>
           if (!style) return null;
           const inherited = effectiveStyleHidden(style.basedOn, seen);
           return style.hidden === null ? inherited : style.hidden;
-        };
-        const hiddenParagraphStyle = paragraph => {
-          const pPr = directChild(paragraph, 'pPr');
-          const id = attrByLocalName(directChild(pPr, 'pStyle'), 'val') || defaultStyles.paragraph;
-          return effectiveStyleHidden(id);
         };
 
         const commentsDoc = await readXmlPart('word/comments.xml');
@@ -1289,11 +1294,16 @@ SOFTWARE.</pre>
             const characterHidden = effectiveStyleHidden(rStyleId);
             let paragraph = run.parentNode;
             while (paragraph && paragraph.nodeType === 1 && paragraph.localName !== 'p') paragraph = paragraph.parentNode;
-            const paragraphHidden = hiddenParagraphStyle(paragraph);
-            const hidden = directHidden ?? characterHidden ?? paragraphHidden ?? defaultRunHidden;
-            if (!hidden) continue;
+            const pPr = directChild(paragraph, 'pPr');
+            const pStyleId = attrByLocalName(directChild(pPr, 'pStyle'), 'val') || defaultStyles.paragraph;
+            const hidden = directHidden ?? characterHidden ?? effectiveStyleHidden(pStyleId) ?? defaultRunHidden;
+            // pPr/rPr formats the paragraph mark. Flag the adjacent text for review
+            // without claiming that Word hides it or overriding explicit run formatting.
+            const paragraphMarkOnly = !hidden && directHidden === null && characterHidden === null &&
+              hiddenSetting(directChild(pPr, 'rPr')) === true;
+            if (!hidden && !paragraphMarkOnly) continue;
             const text = textFromWordNode(run);
-            if (text) result.hiddenText.push({ part: path, text, characters: Array.from(text).length });
+            if (text) result.hiddenText.push({ part: path, text, characters: Array.from(text).length, paragraphMarkOnly });
           }
         }
         const settingsDoc = await readXmlPart('word/settings.xml');
@@ -1586,17 +1596,66 @@ SOFTWARE.</pre>
         const text = drawingText(element);
         return text ? 'text / shape' : 'shape';
       }
-      function pptObjectBounds(element) {
-        if (!element) return null;
-        const transforms = Array.from(element.getElementsByTagNameNS('*', 'xfrm'));
-        const xfrm = transforms[0] || null;
-        if (!xfrm) return null;
-        const off = childElements(xfrm).find(child => (child.localName || child.nodeName.split(':').pop()) === 'off') || Array.from(xfrm.getElementsByTagNameNS('*', 'off'))[0] || null;
-        const ext = childElements(xfrm).find(child => (child.localName || child.nodeName.split(':').pop()) === 'ext') || Array.from(xfrm.getElementsByTagNameNS('*', 'ext'))[0] || null;
+      // Compose local coordinates with the parent matrix. Each point maps to
+      // (a*x + c*y + e, b*x + d*y + f) in slide EMUs.
+      function pptTransform(parent, a, b, c, d, e, f) {
+        return {
+          a:parent.a*a + parent.c*b, b:parent.b*a + parent.d*b,
+          c:parent.a*c + parent.c*d, d:parent.b*c + parent.d*d,
+          e:parent.a*e + parent.c*f + parent.e, f:parent.b*e + parent.d*f + parent.f
+        };
+      }
+      function pptObjectGeometry(element, parent, isGroup) {
+        // Only use this object's transform. An untransformed group must not borrow a child's xfrm.
+        const properties = directChild(element, isGroup ? 'grpSpPr' : 'spPr');
+        const xfrm = directChild(properties || element, 'xfrm');
+        const off = directChild(xfrm, 'off');
+        const ext = directChild(xfrm, 'ext');
         if (!off || !ext) return null;
-        const x = Number(attrByLocalName(off, 'x')); const y = Number(attrByLocalName(off, 'y')); const cx = Number(attrByLocalName(ext, 'cx')); const cy = Number(attrByLocalName(ext, 'cy'));
-        if (![x,y,cx,cy].every(Number.isFinite)) return null;
-        return { x, y, cx, cy };
+        const x = Number(off.getAttribute('x')), y = Number(off.getAttribute('y'));
+        const cx = Number(ext.getAttribute('cx')), cy = Number(ext.getAttribute('cy'));
+        const angle = Number(xfrm.getAttribute('rot')) / 60000 * Math.PI / 180;
+        if (![x,y,cx,cy,angle].every(Number.isFinite) || cx < 0 || cy < 0) return null;
+        const flipX = /^(1|true)$/i.test(xfrm.getAttribute('flipH')) ? -1 : 1;
+        const flipY = /^(1|true)$/i.test(xfrm.getAttribute('flipV')) ? -1 : 1;
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        const frame = pptTransform(parent, cos*flipX, sin*flipX, -sin*flipY, cos*flipY, x + cx/2, y + cy/2);
+        // Project both axes onto the slide and round only the final edges to whole EMUs.
+        const width = Math.abs(frame.a)*cx + Math.abs(frame.c)*cy;
+        const height = Math.abs(frame.b)*cx + Math.abs(frame.d)*cy;
+        const left = Math.round(frame.e - width/2), top = Math.round(frame.f - height/2);
+        const bounds = { x:left, y:top, cx:Math.round(frame.e + width/2) - left, cy:Math.round(frame.f + height/2) - top };
+        if (!isGroup) return { bounds };
+
+        // chOff/chExt describe the child coordinate space before the group is flipped or rotated.
+        const chOff = directChild(xfrm, 'chOff'), chExt = directChild(xfrm, 'chExt');
+        const childX = Number(attrByLocalName(chOff, 'x')), childY = Number(attrByLocalName(chOff, 'y'));
+        const childCx = Number(attrByLocalName(chExt, 'cx')), childCy = Number(attrByLocalName(chExt, 'cy'));
+        const sx = childCx > 0 ? cx / childCx : 1;
+        const sy = childCy > 0 ? cy / childCy : 1;
+        const children = pptTransform(frame, sx, 0, 0, sy, -cx/2 - childX*sx, -cy/2 - childY*sy);
+        return { bounds, children };
+      }
+      function inspectSlideBounds(tree, slideCx, slideCy, slide, title, findings) {
+        const stack = [{ element:tree, parent:{ a:1, b:0, c:0, d:1, e:0, f:0 } }];
+        while (stack.length) {
+          const { element, parent } = stack.pop();
+          const isGroup = element === tree || element.localName === 'grpSp';
+          const geometry = pptObjectGeometry(element, parent, isGroup);
+          if (geometry && element !== tree) {
+            const { x, y, cx, cy } = geometry.bounds;
+            if (x < 0 || y < 0 || x + cx > slideCx || y + cy > slideCy) {
+              findings.push({ slide, title, type:pptObjectType(element), text:drawingText(element), x, y, cx, cy });
+              continue; // A reported group already includes its descendants.
+            }
+          }
+          if (!isGroup) continue;
+          for (const child of childElements(element).reverse()) {
+            if (['sp','pic','graphicFrame','cxnSp','grpSp'].includes(child.localName)) {
+              stack.push({ element:child, parent:geometry?.children ?? parent });
+            }
+          }
+        }
       }
       function pptCommentText(comment) {
         const textNodes = Array.from(comment.getElementsByTagNameNS('*', 'text'));
@@ -1633,13 +1692,7 @@ SOFTWARE.</pre>
           const slideDoc = await readXmlPart(slide.path, true); if (!slideDoc) continue; const title = pptSlideTitle(slideDoc);
           if (slide.hidden) result.hiddenSlides.push({ slide:slide.number, title });
           const spTree = Array.from(slideDoc.getElementsByTagNameNS('*', 'spTree'))[0] || null;
-          if (spTree && slideCx > 0 && slideCy > 0) {
-            for (const child of Array.from(spTree.childNodes || []).filter(node => node.nodeType === 1)) {
-              const local = child.localName || child.nodeName.split(':').pop(); if (!['sp','pic','graphicFrame','cxnSp','grpSp'].includes(local)) continue;
-              const bounds = pptObjectBounds(child); if (!bounds) continue;
-              if (bounds.x < 0 || bounds.y < 0 || bounds.x + bounds.cx > slideCx || bounds.y + bounds.cy > slideCy) result.offSlideObjects.push({ slide:slide.number, title, type:pptObjectType(child), text:drawingText(child), ...bounds });
-            }
-          }
+          if (spTree && slideCx > 0 && slideCy > 0) inspectSlideBounds(spTree, slideCx, slideCy, slide.number, title, result.offSlideObjects);
           const relsPath = relsPathForPart(slide.path); const slideRels = entries.has(relsPath) ? await readXmlPart(relsPath) : null;
           if (slideRels) for (const rel of Array.from(slideRels.getElementsByTagNameNS('*', 'Relationship'))) {
             const type = rel.getAttribute('Type') || ''; const target = rel.getAttribute('Target') || '';
@@ -1796,8 +1849,12 @@ SOFTWARE.</pre>
 
         await replaceXml('docProps/core.xml', doc => removeElementsByLocalName(doc, [selected.has('core:creator') ? 'creator' : '', selected.has('core:lastModifiedBy') ? 'lastModifiedBy' : '', selected.has('core:lastPrinted') ? 'lastPrinted' : ''].filter(Boolean)));
         await replaceXml('docProps/app.xml', doc => removeElementsByLocalName(doc, [selected.has('extended:company') ? 'Company' : '', selected.has('extended:manager') ? 'Manager' : '', selected.has('extended:totalTime') ? 'TotalTime' : ''].filter(Boolean)));
-        const customIndexes = new Set(targets.filter(target => target.startsWith('custom:')).map(target => Number(target.slice(7))).filter(Number.isInteger));
-        if (customIndexes.size) await replaceXml('docProps/custom.xml', doc => { let removed = 0; const properties = Array.from(doc.getElementsByTagNameNS('*', 'property')); properties.forEach((property,index) => { if (customIndexes.has(index)) { property.remove(); removed += 1; } }); return removed; });
+        const customToRemove = result.custom.filter((_, index) => selected.has(`custom:${index}`));
+        if (customToRemove.length) await replaceXml('docProps/custom.xml', doc => {
+          const properties = Array.from(doc.getElementsByTagNameNS('*', 'property'));
+          for (const item of customToRemove) properties[item.xmlIndex].remove();
+          return customToRemove.length;
+        });
         if (selected.has('docx:rsid') && result.file.format === 'docx') {
           for (const path of Array.from(entries.keys()).filter(path => /^word\/.*\.xml$/i.test(path))) {
             if (deletions.has(path)) continue; const source=readReplacementText(path) ?? await readZipText(bytes, entries, path, false); if (!/rsid/i.test(source || '')) continue; const doc=parseXml(source,path); const removed=cleanupRsidDocument(doc); if (removed>0) replacements.set(path,serializeXml(doc));
@@ -1911,18 +1968,17 @@ SOFTWARE.</pre>
         updateCleanupSelection(false);
       }
 
-      function packageFindingCount(result) {
-        const pkg=result.package || {};
-        return (pkg.signed ? 1 : 0) + ((pkg.macroEnabled || pkg.macroParts?.length) ? Math.max(1,pkg.macroParts?.length || 0) : 0) + (pkg.duplicateRelationships?.length || 0) + (pkg.partialFailures?.length || 0);
-      }
-      function formatSpecificFindingCount(result) {
-        if (result.file.format === 'docx' && result.docx) { const d=result.docx; return d.comments.length+d.revisions.length+d.hiddenText.length+d.rsidCount+d.externalRelationships.length+d.embeddedObjects.length+d.customXml.length; }
-        if (result.file.format === 'xlsx' && result.xlsx) { const d=result.xlsx; const hidden=d.hiddenRows.reduce((sum,item)=>sum+item.count,0)+d.hiddenColumns.reduce((sum,item)=>sum+item.count,0); return d.hiddenSheets.length+hidden+d.externalRelationships.length+d.externalFormulas.length+d.definedNames.length+d.connections.length+d.pivotCaches.length+d.slicerCaches.length+d.embeddedObjects.length; }
-        if (result.file.format === 'pptx' && result.pptx) { const d=result.pptx; return d.comments.length+d.notes.length+d.hiddenSlides.length+d.offSlideObjects.length+d.externalRelationships.length+d.embeddedObjects.length+d.customXml.length; }
-        return 0;
-      }
+      // Both screens count the same findings. Detail callbacks run only when rendering a card.
       function inspectionSummary(result) {
-        const rows=buildResultRows(result); const formatSpecific=formatSpecificFindingCount(result); const packageSpecific=packageFindingCount(result); return { reviewCount:rows.review.length+rows.custom.length+formatSpecific+packageSpecific, metadataCount:rows.review.length, customCount:rows.custom.length, formatSpecific, packageSpecific };
+        const rows = buildResultRows(result);
+        const packageFindings = buildPackageFindings(result);
+        const formatFindings = result.file.format === 'docx' ? buildDocxFindings(result.docx)
+          : result.file.format === 'xlsx' ? buildXlsxFindings(result.xlsx) : buildPptxFindings(result.pptx);
+        const total = findings => findings.reduce((sum, finding) => sum + finding.count, 0);
+        const packageCount = total(packageFindings);
+        const formatCount = total(formatFindings);
+        const reviewCount = rows.review.length + rows.custom.length + packageCount + formatCount;
+        return { rows, packageFindings, formatFindings, packageCount, formatCount, reviewCount };
       }
       // Explicit allowlist: never serialize inspection objects or document-derived strings.
       function inspectionReportSnapshot(result) {
@@ -1976,10 +2032,7 @@ SOFTWARE.</pre>
       }
       function reportFilename() {
         const entered = String($('#reportFilenameInput').value || '').trim().replace(/(?:\.json)+$/i, '');
-        let stem = sanitizeOutputStem(entered || 'inspection-summary');
-        if (stem === 'office-file-cleaned') stem = 'inspection-summary';
-        if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(stem)) stem = `_${stem}`;
-        return `${stem}.json`;
+        return `${sanitizeOutputStem(entered, 'inspection-summary')}.json`;
       }
       function downloadInspectionReport() {
         if (!currentResult || reportReadyGeneration !== sourceGeneration || cleanupBusy) return;
@@ -1996,14 +2049,12 @@ SOFTWARE.</pre>
         } catch { $('#reportSaveStatus').textContent = translate('reportFailed'); }
         finally { if (url) { const downloadUrl = url; setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000); } }
       }
-      function remainingFindingItems(result) {
-        const rows=buildResultRows(result); const items=[];
-        if (rows.review.length) items.push({label:translate('cleanupRemainingMetadata'),count:rows.review.length});
-        if (rows.custom.length) items.push({label:translate('customSectionTitle'),count:rows.custom.length});
-        const packageCount=packageFindingCount(result); if (packageCount) items.push({label:translate('packageSectionTitle'),count:packageCount});
-        if (result.file.format==='docx' && result.docx) { const d=result.docx; [[d.comments.length,'docxComments'],[d.revisions.length,'docxTracked'],[d.hiddenText.length,'docxHiddenText'],[d.rsidCount,'docxRsid'],[d.externalRelationships.length,'docxExternal'],[d.embeddedObjects.length,'docxEmbedded'],[d.customXml.length,'docxCustomXml']].forEach(([count,key])=>{if(count)items.push({label:translate(key),count});}); }
-        if (result.file.format==='xlsx' && result.xlsx) { const d=result.xlsx; const hidden=d.hiddenRows.reduce((sum,item)=>sum+item.count,0)+d.hiddenColumns.reduce((sum,item)=>sum+item.count,0); const external=d.externalRelationships.length+d.externalFormulas.length; const caches=d.pivotCaches.length+d.slicerCaches.length; [[d.hiddenSheets.length,'xlsxHiddenSheets'],[hidden,'xlsxHiddenRowsCols'],[external,'xlsxExternal'],[d.definedNames.length,'xlsxDefinedNames'],[d.connections.length,'xlsxConnections'],[caches,'xlsxCaches'],[d.embeddedObjects.length,'xlsxEmbedded']].forEach(([count,key])=>{if(count)items.push({label:translate(key),count});}); }
-        if (result.file.format==='pptx' && result.pptx) { const d=result.pptx; [[d.comments.length,'pptxComments'],[d.notes.length,'pptxNotes'],[d.hiddenSlides.length,'pptxHiddenSlides'],[d.offSlideObjects.length,'pptxOffSlide'],[d.externalRelationships.length,'pptxExternal'],[d.embeddedObjects.length,'pptxEmbedded'],[d.customXml.length,'pptxCustomXml']].forEach(([count,key])=>{if(count)items.push({label:translate(key),count});}); }
+      function remainingFindingItems({ rows, packageCount, formatFindings }) {
+        const items = [];
+        if (rows.review.length) items.push({ label:translate('cleanupRemainingMetadata'), count:rows.review.length });
+        if (rows.custom.length) items.push({ label:translate('customSectionTitle'), count:rows.custom.length });
+        if (packageCount) items.push({ label:translate('packageSectionTitle'), count:packageCount });
+        for (const { key, count } of formatFindings) items.push({ label:translate(key), count });
         return items;
       }
       function validateCleanupReinspection(before, after, targets) {
@@ -2011,7 +2062,14 @@ SOFTWARE.</pre>
         if (after.package?.cleanupBlockedReasons?.length) failures.push(`package:${after.package.cleanupBlockedReasons.join('+')}`);
         const checks=[['core:creator',()=>after.core.creator],['core:lastModifiedBy',()=>after.core.lastModifiedBy],['core:lastPrinted',()=>after.core.lastPrinted],['extended:company',()=>after.extended.company],['extended:manager',()=>after.extended.manager],['extended:totalTime',()=>after.extended.totalTime]];
         checks.forEach(([target,getValue])=>{if(selected.has(target)&&getValue())failures.push(target);});
-        const customSelected=targets.filter(target=>target.startsWith('custom:')).length; if (customSelected && after.custom.length !== Math.max(0,before.custom.length-customSelected)) failures.push('custom');
+        if (targets.some(target => target.startsWith('custom:'))) {
+          // The XML positions shift after removal. Compare the actual survivors, not just their count.
+          const expected = before.custom.filter((_, index) => !selected.has(`custom:${index}`));
+          if (after.custom.length !== expected.length || expected.some((item, index) => {
+            const actual = after.custom[index];
+            return item.pid !== actual.pid || item.name !== actual.name || item.type !== actual.type || item.value !== actual.value;
+          })) failures.push('custom');
+        }
         if (selected.has('docx:rsid') && after.docx?.rsidCount) failures.push('docx:rsid');
         if (selected.has('docx:comments') && after.docx?.comments?.length) failures.push('docx:comments');
         if (selected.has('pptx:comments') && after.pptx?.comments?.length) failures.push('pptx:comments');
@@ -2024,16 +2082,29 @@ SOFTWARE.</pre>
         $('#cleanupOutput').dataset.status=cleanupReinspectionError ? 'partial' : 'complete'; $('#cleanupCompletionTitle').textContent=translate(cleanupReinspectionError ? 'cleanupPartialTitle' : 'cleanupReady');
         $('#cleanupOutputMeta').textContent=formatTemplate(translate('cleanupOutputMeta'),{name:cleanupFilename,size:formatBytes(cleanupBlob.size)});
         $('#cleanupBeforeCount').textContent=formatNumber(before.reviewCount); $('#cleanupAfterCount').textContent=after ? formatNumber(after.reviewCount) : '—'; $('#cleanupRemovedCount').textContent=after ? formatNumber(Math.max(0,before.reviewCount-after.reviewCount)) : '—';
-        $('#cleanupReinspectionWarning').hidden=!cleanupReinspectionError; const list=$('#cleanupRemainingList'); list.replaceChildren();
-        if (cleanupReinspectionError) { const empty=document.createElement('div'); empty.className='empty-copy'; empty.textContent=translate('cleanupRemainingUnknown'); list.append(empty); }
-        else { const items=remainingFindingItems(cleanupAfterResult); if (!items.length) { const empty=document.createElement('div'); empty.className='empty-copy'; empty.textContent=translate('cleanupRemainingNone'); list.append(empty); } else items.forEach(item=>{ const row=document.createElement('div'); row.className='cleanup-remaining-row'; const label=document.createElement('span'); label.textContent=item.label; const count=document.createElement('strong'); count.textContent=formatNumber(item.count); row.append(label,count); list.append(row); }); }
+        $('#cleanupReinspectionWarning').hidden = !cleanupReinspectionError;
+        const list = $('#cleanupRemainingList');
+        list.replaceChildren();
+        const items = after ? remainingFindingItems(after) : [];
+        if (!items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-copy';
+          empty.textContent = translate(after ? 'cleanupRemainingNone' : 'cleanupRemainingUnknown');
+          list.append(empty);
+        }
+        for (const item of items) {
+          const row = document.createElement('div'); row.className = 'cleanup-remaining-row';
+          const label = document.createElement('span'); label.textContent = item.label;
+          const count = document.createElement('strong'); count.textContent = formatNumber(item.count);
+          row.append(label, count); list.append(row);
+        }
         const parts=filenameParts(cleanupFilename); $('#cleanupFilenameInput').value=parts.stem; $('#cleanupFilenameExtension').textContent=parts.extension || ''; $('#cleanupSaveStatus').textContent=''; $('#cleanupOutput').hidden=false;
       }
       function scrollToCleanupCompletion() {
         const output=$('#cleanupOutput');
         if (!output || output.hidden) return;
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          output.scrollIntoView({ behavior:'smooth', block:'start' });
+          output.scrollIntoView({ block:'start' });
         }));
       }
 
@@ -2054,7 +2125,10 @@ SOFTWARE.</pre>
             if (generation!==sourceGeneration || error?.code==='stale') throw new AppError('stale'); if (error?.code==='cleanupVerification') throw error; cleanupAfterResult=null; cleanupReinspectionError=error; console.error('Post-cleanup reinspection failed',error);
           }
           if (generation!==sourceGeneration) return;
-          renderCleanupCompletion(); scrollToCleanupCompletion(); AppToast.show({message:translate('cleanupCreatedToast'),tone:cleanupReinspectionError?'warning':'success'}); announce(cleanupReinspectionError ? translate('cleanupPartialTitle') : translate('cleanupCreatedToast'));
+          renderCleanupCompletion(); scrollToCleanupCompletion();
+          const message = translate(cleanupReinspectionError ? 'cleanupPartialTitle' : 'cleanupCreatedToast');
+          AppToast.show({ message, tone:cleanupReinspectionError ? 'warning' : 'success' });
+          announce(message);
         }
         catch(error) { if (generation===sourceGeneration && error?.code !== 'stale') { releaseCleanupOutput(); cleanupVerificationFailed=error?.code==='cleanupVerification'; AppToast.show({message:translate('cleanupFailed'),tone:'warning'}); console.error(error); } }
         finally { if (generation===sourceGeneration) { cleanupBusy=false; button.textContent=translate('createCleaned'); updateCleanupSelection(false); syncInspectionReport(); } }
@@ -2164,7 +2238,7 @@ SOFTWARE.</pre>
         if (result.file.format === 'docx' && result.docx) {
           const d=result.docx;
           if (d.comments?.length) { const item=d.comments[0]; return { label:translate('docxComments'), value:`${item.author || translate('docxComments')}: ${item.text || '—'}` }; }
-          if (d.hiddenText?.length) return { label:translate('docxHiddenText'), value:d.hiddenText[0].text || '—' };
+          if (d.hiddenText?.length) return { label:translate(d.hiddenText[0].paragraphMarkOnly ? 'docxHiddenMark' : 'docxHiddenText'), value:d.hiddenText[0].text || '—' };
           if (d.revisions?.length) return { label:translate('docxTracked'), value:[d.revisions[0].author,d.revisions[0].type].filter(Boolean).join(' · ') || '—' };
           if (d.externalRelationships?.length) return { label:translate('docxExternal'), value:d.externalRelationships[0].target || '—' };
         }
@@ -2242,8 +2316,7 @@ SOFTWARE.</pre>
         const value = code ? document.createElement('code') : document.createElement('span'); value.textContent = text || '—';
         detail.append(strong, value); parent.append(detail);
       }
-      function renderPackageFindings(result) {
-        const container = $('#packageFindingList'); container.replaceChildren();
+      function buildPackageFindings(result) {
         const pkg = result.package || {}; const findings = [];
         if (pkg.signed) findings.push({ key:'packageSignature', summary:'packageSignatureSummary', count:1, details:() => {
           const details = (pkg.signatureParts || []).slice(0,6).map(item => ({ heading:translate('detailPart'), text:`${item.path}\n${translate('detailSize')}: ${formatBytes(item.size)}`, code:true }));
@@ -2257,39 +2330,46 @@ SOFTWARE.</pre>
         }});
         if (pkg.duplicateRelationships?.length) findings.push({ key:'packageDuplicateRelationships', summary:'packageDuplicateRelationshipsSummary', count:pkg.duplicateRelationships.length, details:() => pkg.duplicateRelationships.slice(0,6).map(item => ({ heading:item.part, text:`${translate('detailRelationshipId')}: ${item.id}`, code:true })) });
         if (pkg.partialFailures?.length) findings.push({ key:'packagePartial', summary:'packagePartialSummary', count:pkg.partialFailures.length, details:() => pkg.partialFailures.slice(0,6).map(item => ({ heading:item.part, text:translate('partialInspectionTitle'), code:true })) });
-        $('#inspectionPartialCallout').hidden = !(pkg.partialFailures?.length);
+        return findings;
+      }
+      function renderPackageFindings(findings) {
+        const container = $('#packageFindingList'); container.replaceChildren();
         for (const finding of findings) {
           const card=document.createElement('article'); card.className='finding-card review'; const head=document.createElement('div'); head.className='finding-head'; const copy=document.createElement('div'); const title=document.createElement('h3'); title.className='finding-title'; title.textContent=translate(finding.key); const summary=document.createElement('p'); summary.className='finding-summary'; summary.textContent=translate(finding.summary); copy.append(title,summary); const count=document.createElement('span'); count.className='finding-count'; count.textContent=formatNumber(finding.count); head.append(copy,count); card.append(head); const details=document.createElement('div'); details.className='finding-details'; const items=finding.details(); for (const item of items) renderFindingDetail(details,item.heading,item.text,item.code); if (finding.count > items.length) { const more=document.createElement('div'); more.className='finding-more'; more.textContent=formatTemplate(translate('detailMore'),{count:formatNumber(finding.count-items.length)}); details.append(more); } card.append(details); container.append(card);
         }
-        return findings.reduce((sum,finding)=>sum+finding.count,0);
       }
 
-      function renderDocxFindings(result) {
-        const container = $('#docxFindingList'); container.replaceChildren();
-        const data = result.docx;
-        if (!data) return 0;
+      function buildDocxFindings(data) {
+        if (!data) return [];
         const findings = [];
         if (data.comments.length) findings.push({ key:'docxComments', summary:'docxCommentsSummary', count:data.comments.length, details: () => data.comments.slice(0, 5).map(item => ({ heading: item.author || translate('docxComments'), text: [item.date ? `${translate('detailDate')}: ${formatDateValue(item.date)}` : '', item.text].filter(Boolean).join('\n') })) });
         if (data.revisions.length) {
-          const authors = Array.from(new Set(data.revisions.map(item => item.author).filter(Boolean)));
-          const types = Array.from(new Set(data.revisions.map(item => item.type).filter(Boolean)));
-          findings.push({ key:'docxTracked', summary:'docxTrackedSummary', count:data.revisions.length, details: () => [
-            { heading: translate('detailType'), text: types.join(', ') || '—' },
-            { heading: translate('detailAuthors'), text: authors.join(', ') || '—' }
-          ] });
+          findings.push({ key:'docxTracked', summary:'docxTrackedSummary', count:data.revisions.length, details: () => {
+            const authors = new Set(data.revisions.map(item => item.author).filter(Boolean));
+            const types = new Set(data.revisions.map(item => item.type).filter(Boolean));
+            return [
+              { heading: translate('detailType'), text: [...types].join(', ') || '—' },
+              { heading: translate('detailAuthors'), text: [...authors].join(', ') || '—' }
+            ];
+          }});
         }
-        if (data.hiddenText.length) {
-          const chars = data.hiddenText.reduce((sum, item) => sum + (item.characters || 0), 0);
-          findings.push({ key:'docxHiddenText', summary:'docxHiddenTextSummary', count:data.hiddenText.length, details: () => [
-            { heading: translate('detailCharacters'), text: formatNumber(chars) },
-            ...data.hiddenText.slice(0, 4).map(item => ({ heading: item.part.split('/').pop() || item.part, text: item.text }))
+        for (const [key, markOnly] of [['docxHiddenText', false], ['docxHiddenMark', true]]) {
+          const matches = data.hiddenText.filter(item => Boolean(item.paragraphMarkOnly) === markOnly);
+          if (!matches.length) continue;
+          findings.push({ key, summary:key + 'Summary', count:matches.length, details: () => [
+            { heading: translate('detailCharacters'), text: formatNumber(matches.reduce((sum, item) => sum + item.characters, 0)) },
+            ...matches.slice(0, 4).map(item => ({ heading: item.part.split('/').pop() || item.part, text: item.text }))
           ] });
         }
         if (data.rsidCount) findings.push({ key:'docxRsid', summary:'docxRsidSummary', count:data.rsidCount, details: () => [{ heading: translate('detailUnique'), text: formatNumber(data.rsidValues.length) }, ...(data.rsidValues.length ? [{ heading: 'RSID', text: data.rsidValues.join(', '), code: true }] : [])] });
         if (data.externalRelationships.length) findings.push({ key:'docxExternal', summary:'docxExternalSummary', count:data.externalRelationships.length, details: () => data.externalRelationships.slice(0, 6).map(item => ({ heading: `${translate(relationshipTypeLabel(item.type))} · ${item.source}`, text: item.target, code: true })) });
         if (data.embeddedObjects.length) findings.push({ key:'docxEmbedded', summary:'docxEmbeddedSummary', count:data.embeddedObjects.length, details: () => data.embeddedObjects.slice(0, 6).map(item => ({ heading: translate('detailEmbedded'), text: `${item.path}\n${translate('detailSize')}: ${formatBytes(item.size)}`, code: true })) });
         if (data.customXml.length) findings.push({ key:'docxCustomXml', summary:'docxCustomXmlSummary', count:data.customXml.length, details: () => data.customXml.slice(0, 6).map(item => ({ heading: item.path, text: `${translate('detailNamespace')}: ${item.namespace || '—'}\n${translate('detailSize')}: ${formatBytes(item.size)}`, code: true })) });
-        if (!findings.length) { const empty = document.createElement('div'); empty.className = 'empty-copy'; empty.textContent = translate('noDocxItems'); container.append(empty); return 0; }
+        return findings;
+      }
+      function renderDocxFindings(findings) {
+        const container = $('#docxFindingList'); container.replaceChildren();
+        if (!findings.length) { const empty = document.createElement('div'); empty.className = 'empty-copy'; empty.textContent = translate('noDocxItems'); container.append(empty); return; }
         for (const finding of findings) {
           const card = document.createElement('article'); card.className = 'finding-card review';
           const head = document.createElement('div'); head.className = 'finding-head';
@@ -2300,11 +2380,11 @@ SOFTWARE.</pre>
           if (finding.count > items.length && ['docxComments','docxExternal','docxEmbedded','docxCustomXml'].includes(finding.key)) { const more = document.createElement('div'); more.className = 'finding-more'; more.textContent = formatTemplate(translate('detailMore'), { count: formatNumber(finding.count - items.length) }); details.append(more); }
           card.append(details); container.append(card);
         }
-        return findings.reduce((sum, finding) => sum + finding.count, 0);
       }
 
-      function renderXlsxFindings(result) {
-        const container = $('#xlsxFindingList'); container.replaceChildren(); const data = result.xlsx; if (!data) return 0; const findings = [];
+      function buildXlsxFindings(data) {
+        if (!data) return [];
+        const findings = [];
         if (data.threadedComments?.length) findings.push({ key:'xlsxThreadedComments', summary:'xlsxThreadedCommentsSummary', count:data.threadedComments.length, details: () => data.threadedComments.slice(0,8).map(item => ({ heading:`${item.sheet}!${item.cell || '—'}${item.parentId ? ' · ' + translate('xlsxReply') : ''}`, text:[item.author ? `${translate('detailAuthor')}: ${item.author}` : '', item.date ? `${translate('detailDate')}: ${formatDateValue(item.date)}` : '', item.text ? `${translate('detailText')}: ${item.text}` : ''].filter(Boolean).join('\n') })) });
         if (data.comments?.length) findings.push({ key:'xlsxCellNotes', summary:'xlsxCellNotesSummary', count:data.comments.length, details: () => data.comments.slice(0,8).map(item => ({ heading:`${item.sheet}!${item.cell || '—'}`, text:[item.author ? `${translate('detailAuthor')}: ${item.author}` : '', item.text ? `${translate('detailText')}: ${item.text}` : ''].filter(Boolean).join('\n') })) });
         if (data.hiddenSheets.length) findings.push({ key:'xlsxHiddenSheets', summary:'xlsxHiddenSheetsSummary', count:data.hiddenSheets.length, details: () => data.hiddenSheets.slice(0,6).map(item => ({ heading:item.name, text:`${translate('detailState')}: ${item.state}\n${translate('detailPart')}: ${item.path || '—'}`, code:Boolean(item.path) })) });
@@ -2317,16 +2397,19 @@ SOFTWARE.</pre>
         const cacheCount = data.pivotCaches.length + data.slicerCaches.length;
         if (cacheCount) findings.push({ key:'xlsxCaches', summary:'xlsxCachesSummary', count:cacheCount, details: () => [{ heading:translate('detailPivotCache'), text:formatNumber(data.pivotCaches.length) }, { heading:translate('detailSlicerCache'), text:formatNumber(data.slicerCaches.length) }] });
         if (data.embeddedObjects.length) findings.push({ key:'xlsxEmbedded', summary:'xlsxEmbeddedSummary', count:data.embeddedObjects.length, details: () => data.embeddedObjects.slice(0,6).map(item => ({ heading:translate('detailEmbedded'), text:`${item.path}\n${translate('detailSize')}: ${formatBytes(item.size)}`, code:true })) });
-        if (!findings.length) { const empty=document.createElement('div'); empty.className='empty-copy'; empty.textContent=translate('noXlsxItems'); container.append(empty); return 0; }
+        return findings;
+      }
+      function renderXlsxFindings(findings) {
+        const container = $('#xlsxFindingList'); container.replaceChildren();
+        if (!findings.length) { const empty=document.createElement('div'); empty.className='empty-copy'; empty.textContent=translate('noXlsxItems'); container.append(empty); return; }
         for (const finding of findings) {
           const card=document.createElement('article'); card.className='finding-card review'; const head=document.createElement('div'); head.className='finding-head'; const copy=document.createElement('div'); const title=document.createElement('h3'); title.className='finding-title'; title.textContent=translate(finding.key); const summary=document.createElement('p'); summary.className='finding-summary'; summary.textContent=translate(finding.summary); copy.append(title,summary); const count=document.createElement('span'); count.className='finding-count'; count.textContent=formatNumber(finding.count); head.append(copy,count); card.append(head); const details=document.createElement('div'); details.className='finding-details'; const items=finding.details(); for (const item of items) renderFindingDetail(details,item.heading,item.text,item.code); if (finding.count > items.length && !['xlsxHiddenRowsCols','xlsxCaches'].includes(finding.key)) { const more=document.createElement('div'); more.className='finding-more'; more.textContent=formatTemplate(translate('detailMore'),{count:formatNumber(finding.count-items.length)}); details.append(more); } card.append(details); container.append(card);
         }
-        return findings.reduce((sum,finding)=>sum+finding.count,0);
       }
 
-      function renderPptxFindings(result) {
-        const container=$('#pptxFindingList'); container.replaceChildren(); const data=result.pptx;
-        if (!data) return 0; const findings=[];
+      function buildPptxFindings(data) {
+        if (!data) return [];
+        const findings = [];
         if (data.comments.length) findings.push({ key:'pptxComments', summary:'pptxCommentsSummary', count:data.comments.length, details: () => data.comments.slice(0,8).map(item => ({ heading:item.slide ? `${translate('detailSlide')} ${formatNumber(item.slide)}${item.title ? ` · ${item.title}` : ''}` : translate('pptxComments'), text:[item.author ? `${translate('detailAuthor')}: ${item.author}${item.initials ? ` (${item.initials})` : ''}` : '', item.date ? `${translate('detailDate')}: ${formatDateValue(item.date)}` : '', item.thread ? `${translate('detailThread')}: ${item.thread}` : '', item.assignedTo ? `${translate('detailAssignedTo')}: ${item.assignedTo}` : '', item.text ? `${translate('detailText')}: ${item.text}` : ''].filter(Boolean).join('\n') })) });
         if (data.notes.length) findings.push({ key:'pptxNotes', summary:'pptxNotesSummary', count:data.notes.length, details: () => data.notes.slice(0,8).map(item => ({ heading:`${translate('detailSlide')} ${formatNumber(item.slide)}${item.title ? ` · ${item.title}` : ''}`, text:item.text ? `${translate('detailCharacters')}: ${formatNumber(item.characters)}\n${item.text}` : translate('pptxNonTextNote') })) });
         if (data.hiddenSlides.length) findings.push({ key:'pptxHiddenSlides', summary:'pptxHiddenSlidesSummary', count:data.hiddenSlides.length, details: () => data.hiddenSlides.slice(0,10).map(item => ({ heading:`${translate('detailSlide')} ${formatNumber(item.slide)}`, text:item.title ? `${translate('detailTitle')}: ${item.title}` : translate('detailHidden') })) });
@@ -2334,16 +2417,31 @@ SOFTWARE.</pre>
         if (data.externalRelationships.length) findings.push({ key:'pptxExternal', summary:'pptxExternalSummary', count:data.externalRelationships.length, details: () => data.externalRelationships.slice(0,8).map(item => ({ heading:`${translate(relationshipTypeLabel(item.type))} · ${item.source}`, text:item.target, code:true })) });
         if (data.embeddedObjects.length) findings.push({ key:'pptxEmbedded', summary:'pptxEmbeddedSummary', count:data.embeddedObjects.length, details: () => data.embeddedObjects.slice(0,6).map(item => ({ heading:translate('detailEmbedded'), text:`${item.path}\n${translate('detailSize')}: ${formatBytes(item.size)}`, code:true })) });
         if (data.customXml.length) findings.push({ key:'pptxCustomXml', summary:'pptxCustomXmlSummary', count:data.customXml.length, details: () => data.customXml.slice(0,6).map(item => ({ heading:item.path, text:`${translate('detailNamespace')}: ${item.namespace || '—'}\n${translate('detailSize')}: ${formatBytes(item.size)}`, code:true })) });
-        if (!findings.length) { const empty=document.createElement('div'); empty.className='empty-copy'; empty.textContent=translate('noPptxItems'); container.append(empty); return 0; }
+        return findings;
+      }
+      function renderPptxFindings(findings) {
+        const container = $('#pptxFindingList'); container.replaceChildren();
+        if (!findings.length) { const empty=document.createElement('div'); empty.className='empty-copy'; empty.textContent=translate('noPptxItems'); container.append(empty); return; }
         for (const finding of findings) {
           const card=document.createElement('article'); card.className='finding-card review'; const head=document.createElement('div'); head.className='finding-head'; const copy=document.createElement('div'); const title=document.createElement('h3'); title.className='finding-title'; title.textContent=translate(finding.key); const summary=document.createElement('p'); summary.className='finding-summary'; summary.textContent=translate(finding.summary); copy.append(title,summary); const count=document.createElement('span'); count.className='finding-count'; count.textContent=formatNumber(finding.count); head.append(copy,count); card.append(head); const details=document.createElement('div'); details.className='finding-details'; const items=finding.details(); for (const item of items) renderFindingDetail(details,item.heading,item.text,item.code); if (finding.count > items.length) { const more=document.createElement('div'); more.className='finding-more'; more.textContent=formatTemplate(translate('detailMore'),{count:formatNumber(finding.count-items.length)}); details.append(more); } card.append(details); container.append(card);
         }
-        return findings.reduce((sum,finding)=>sum+finding.count,0);
       }
 
       function renderResult(result, options = {}) {
-        const rows = buildResultRows(result); const isDocx = result.file.format === 'docx'; const isXlsx = result.file.format === 'xlsx'; const isPptx = result.file.format === 'pptx'; const packageCount=renderPackageFindings(result); const docxCount = isDocx ? renderDocxFindings(result) : 0; const xlsxCount = isXlsx ? renderXlsxFindings(result) : 0; const pptxCount = isPptx ? renderPptxFindings(result) : 0; const formatCount = docxCount + xlsxCount + pptxCount; const reviewCount = rows.review.length + rows.custom.length + packageCount + formatCount;
-        renderSummaryPreview(result, rows, { packageCount, formatCount, reviewCount });
+        const summary = inspectionSummary(result);
+        const { rows, packageCount, formatCount, reviewCount } = summary;
+        const isDocx = result.file.format === 'docx';
+        const isXlsx = result.file.format === 'xlsx';
+        const isPptx = result.file.format === 'pptx';
+        const docxCount = isDocx ? formatCount : 0;
+        const xlsxCount = isXlsx ? formatCount : 0;
+        const pptxCount = isPptx ? formatCount : 0;
+        $('#inspectionPartialCallout').hidden = !result.package.partialFailures?.length;
+        renderPackageFindings(summary.packageFindings);
+        if (isDocx) renderDocxFindings(summary.formatFindings);
+        if (isXlsx) renderXlsxFindings(summary.formatFindings);
+        if (isPptx) renderPptxFindings(summary.formatFindings);
+        renderSummaryPreview(result, rows, summary);
         const extensionLabel=(result.file.extension || result.file.format).toUpperCase(); $('#resultHeading').textContent = result.file.name; $('#fileTypeIcon').textContent = extensionLabel; $('#fileMeta').textContent = `${extensionLabel} · ${formatBytes(result.file.size)}`;
         $('#reviewCount').textContent = formatNumber(reviewCount); $('#documentCount').textContent = formatNumber(rows.documentInfo.length); $('#customCount').textContent = formatNumber(rows.custom.length); $('#packageCount').textContent = formatNumber(packageCount); $('#docxCount').textContent = formatNumber(docxCount); $('#xlsxCount').textContent = formatNumber(xlsxCount); $('#pptxCount').textContent = formatNumber(pptxCount); $('#packageStatCard').hidden = packageCount===0; $('#docxStatCard').hidden = !isDocx; $('#xlsxStatCard').hidden = !isXlsx; $('#pptxStatCard').hidden = !isPptx;
         $('#packageSectionCount').textContent=formatNumber(packageCount); $('#reviewSectionCount').textContent = formatNumber(rows.review.length); $('#documentSectionCount').textContent = formatNumber(rows.documentInfo.length); $('#customSectionCount').textContent = formatNumber(rows.custom.length); $('#docxSectionCount').textContent = formatNumber(docxCount); $('#xlsxSectionCount').textContent = formatNumber(xlsxCount); $('#pptxSectionCount').textContent = formatNumber(pptxCount);
@@ -2361,7 +2459,7 @@ SOFTWARE.</pre>
         $('#reportSection').hidden = state !== 'result';
         reportReadyGeneration = state === 'result' && currentResult ? sourceGeneration : -1;
         syncInspectionReport();
-        $('#emptyState').hidden = state !== 'empty'; $('#loadingState').hidden = state !== 'loading'; $('#resultState').hidden = state !== 'result'; $('#packageSection').hidden = state !== 'result' || !currentResult || packageFindingCount(currentResult)===0; $('#reviewSection').hidden = state !== 'result'; $('#documentSection').hidden = state !== 'result'; $('#customSection').hidden = state !== 'result'; $('#docxSection').hidden = state !== 'result' || currentResult?.file?.format !== 'docx'; $('#xlsxSection').hidden = state !== 'result' || currentResult?.file?.format !== 'xlsx'; $('#pptxSection').hidden = state !== 'result' || currentResult?.file?.format !== 'pptx'; $('#cleanupSection').hidden = state !== 'result'; $('#technicalSection').hidden = state !== 'result'; $('#errorState').hidden = state !== 'error'; document.body.classList.toggle('result-active', state === 'result'); $('#mobileResultActions').hidden = state !== 'result'; if (state === 'result') syncQuickCleanupActions();
+        $('#emptyState').hidden = state !== 'empty'; $('#loadingState').hidden = state !== 'loading'; $('#resultState').hidden = state !== 'result'; $('#packageSection').hidden = state !== 'result' || !currentResult || buildPackageFindings(currentResult).length === 0; $('#reviewSection').hidden = state !== 'result'; $('#documentSection').hidden = state !== 'result'; $('#customSection').hidden = state !== 'result'; $('#docxSection').hidden = state !== 'result' || currentResult?.file?.format !== 'docx'; $('#xlsxSection').hidden = state !== 'result' || currentResult?.file?.format !== 'xlsx'; $('#pptxSection').hidden = state !== 'result' || currentResult?.file?.format !== 'pptx'; $('#cleanupSection').hidden = state !== 'result'; $('#technicalSection').hidden = state !== 'result'; $('#errorState').hidden = state !== 'error'; document.body.classList.toggle('result-active', state === 'result'); $('#mobileResultActions').hidden = state !== 'result'; if (state === 'result') syncQuickCleanupActions();
       }
       function renderError(code, details = '') {
         const map = { notOffice:['errorNotOfficeTitle','errorNotOfficeBody'], broken:['errorBrokenTitle','errorBrokenBody'], encrypted:['errorEncryptedTitle','errorEncryptedBody'], macro:['errorMacroTitle','errorMacroBody'], browser:['errorBrowserTitle','errorBrowserBody'], tooLarge:['errorTooLargeTitle','errorTooLargeBody'] };

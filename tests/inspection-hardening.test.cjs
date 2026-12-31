@@ -79,6 +79,125 @@ test('Word hidden runs inherit paragraph and character styles; an explicit off r
   assert.doesNotMatch(texts, /EXPLICITLY_VISIBLE/);
 });
 
+test('Word flags text beside a hidden paragraph mark separately and honors run overrides', async t => {
+  const a = app(); t.after(a.close);
+  const parts = await fixtureParts(a, 'clean.docx');
+  const xml = parts.get('word/document.xml').toString();
+  const paragraphs = '<w:p><w:pPr><w:rPr><w:vanish/></w:rPr></w:pPr>' +
+    '<w:r><w:t>PARA_LEVEL_HIDDEN</w:t></w:r>' +
+    '<w:r><w:rPr><w:vanish w:val="0"/></w:rPr><w:t>VISIBLE</w:t></w:r>' +
+    '<w:r><w:rPr><w:vanish/></w:rPr><w:t>RUN_LEVEL_HIDDEN</w:t></w:r></w:p>' +
+    '<w:p><w:pPr><w:rPr><w:vanish w:val="off"/></w:rPr></w:pPr><w:r><w:t>ALSO_VISIBLE</w:t></w:r></w:p>';
+  putText(parts, 'word/document.xml', xml.replace('<w:sectPr', paragraphs + '$&'));
+  await a.api.inspectSelectedFile(a.file('paragraph.docx', makeZip(parts)));
+  const hidden = a.api.result.docx.hiddenText;
+  assert.deepEqual(Array.from(hidden, item => item.text), ['PARA_LEVEL_HIDDEN', 'RUN_LEVEL_HIDDEN']);
+  assert.match(a.w.document.querySelector('#summaryPreviewList').textContent, /paragraph mark/i);
+  assert.match(a.w.document.querySelector('#docxFindingList').textContent, /Hidden text/);
+  a.w.document.querySelector('#languageButton').click();
+  assert.match(a.w.document.querySelector('#docxFindingList').textContent, /段落記号/);
+  const report = a.api.report(a.api.result);
+  assert.equal(report.inspection.categoryCounts.hiddenText, 2);
+  assert.doesNotMatch(JSON.stringify(report), /LEVEL_HIDDEN/);
+});
+
+async function inspectSlideObjects(a, objects) {
+  const parts = await fixtureParts(a, 'clean.pptx');
+  const slide = 'ppt/slides/slide1.xml';
+  putText(parts, slide, parts.get(slide).toString().replace('</p:spTree>', objects + '$&'));
+  await a.api.inspectSelectedFile(a.file('groups.pptx', makeZip(parts)));
+  return a.api.result.pptx.offSlideObjects;
+}
+function shape(text, x, y, cx = 100000, cy = 100000) {
+  return `<p:sp><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm></p:spPr>
+    <p:txBody><a:p><a:r><a:t>${text}</a:t></a:r></a:p></p:txBody></p:sp>`;
+}
+function group(transform, children, attributes = '') {
+  return `<p:grpSp><p:grpSpPr><a:xfrm ${attributes}>${transform}</a:xfrm></p:grpSpPr>${children}</p:grpSp>`;
+}
+
+test('PowerPoint composes nested child origins and scales before checking slide bounds', async t => {
+  const a = app(); t.after(a.close);
+  const outer = '<a:off x="1000000" y="600000"/><a:ext cx="4000000" cy="3000000"/>' +
+    '<a:chOff x="12000000" y="3000000"/><a:chExt cx="2000000" cy="1000000"/>';
+  const inner = '<a:off x="12200000" y="3100000"/><a:ext cx="1000000" cy="500000"/>' +
+    '<a:chOff x="500000" y="500000"/><a:chExt cx="500000" cy="1000000"/>';
+  // The first child looks off-slide in local coordinates, the nested one looks on-slide.
+  const objects = group(outer, shape('VISIBLE', 12100000, 3100000) +
+    group(inner, shape('NESTED_OFFSLIDE_SECRET', 2450000, 700000)));
+  const found = await inspectSlideObjects(a, objects);
+  assert.equal(found.length, 1);
+  const { slide, text, x, y, cx, cy } = found[0];
+  assert.deepEqual({ slide, text, x, y, cx, cy }, {
+    slide: 1, text: 'NESTED_OFFSLIDE_SECRET', x: 9200000, y: 1200000, cx: 400000, cy: 150000
+  });
+  assert.match(a.w.document.querySelector('#pptxFindingList').textContent, /NESTED_OFFSLIDE_SECRET/);
+  assert.equal(a.w.document.querySelector('[data-cleanup-target*="offSlide"]'), null);
+  const report = a.api.report(a.api.result);
+  assert.equal(report.inspection.categoryCounts.offSlideObjects, 1);
+  assert.doesNotMatch(JSON.stringify(report), /OFFSLIDE_SECRET/);
+});
+
+test('PowerPoint checks flipped and rotated groups, keeps edge contact and counts an outside group once', async t => {
+  const a = app(); t.after(a.close);
+  const square = '<a:off x="0" y="0"/><a:ext cx="2000000" cy="2000000"/>' +
+    '<a:chOff x="0" y="0"/><a:chExt cx="2000000" cy="2000000"/>';
+  const objects = group(square, shape('EDGE', 1900000, 0) + shape('ROTATED', 1950000, 250000, 200000), 'rot="5400000" flipH="1"') +
+    group('<a:off x="12000000" y="0"/><a:ext cx="1000000" cy="1000000"/>', shape('OUTSIDE_GROUP', 0, 0)) +
+    group(square, shape('NESTED', 12000000, 0)) + shape('TOP_LEVEL', -1, 0);
+  const found = await inspectSlideObjects(a, objects);
+  assert.deepEqual(Array.from(found, item => item.text), ['ROTATED', 'OUTSIDE_GROUP', 'NESTED', 'TOP_LEVEL']);
+  assert.equal(found[1].type, 'group');
+  const { x, y, cx, cy } = found[0];
+  assert.deepEqual({ x, y, cx, cy }, { x: 1650000, y: -150000, cx: 100000, cy: 200000 });
+});
+
+test('PowerPoint keeps child transforms separate when a group has missing or zero child extents', async t => {
+  const a = app(); t.after(a.close);
+  const picture = '<p:pic><p:spPr><a:xfrm><a:off x="-1" y="50"/><a:ext cx="100" cy="100"/></a:xfrm></p:spPr></p:pic>';
+  const frame = '<p:graphicFrame><p:xfrm rot="5400000"><a:off x="0" y="100000"/>' +
+    '<a:ext cx="100000" cy="300000"/></p:xfrm><a:graphic><a:graphicData uri="table"/></a:graphic></p:graphicFrame>';
+  const untransformed = '<p:grpSp><p:grpSpPr/>' + picture + shape('ON_SLIDE', 0, 0) + '</p:grpSp>';
+  const zero = '<a:off x="0" y="0"/><a:ext cx="500000" cy="500000"/><a:chExt cx="0" cy="0"/>';
+  const found = await inspectSlideObjects(a, untransformed + group(zero, frame));
+  assert.deepEqual(Array.from(found, item => [item.type, item.x, item.y]), [
+    ['image', -1, 50], ['table', -100000, 200000]
+  ]);
+});
+
+test('only the selected custom property is removed when empty XML entries precede it', async t => {
+  const a = app(); t.after(a.close);
+  const parts = await fixtureParts(a, 'custom-properties.docx');
+  const path = 'docProps/custom.xml';
+  putText(parts, path, parts.get(path).toString().replace('<property ', '<property pid="7"><vt:lpwstr> </vt:lpwstr></property>$&'));
+  const original = makeZip(parts);
+  const file = a.file('custom.docx', original);
+  await a.api.inspectSelectedFile(file);
+  const before = a.api.result;
+  assert.deepEqual(Array.from(before.custom, item => item.name), ['ClientCode', 'ReviewRound']);
+  const d = a.w.document;
+  for (const box of d.querySelectorAll('[data-cleanup-target]')) box.checked = false;
+  d.querySelector('[data-cleanup-target="custom:0"]').click();
+  await a.api.createCleanedCopy();
+  assert.ok(a.api.after, 'the selected property must pass reinspection');
+  assert.deepEqual(Array.from(a.api.after.custom, item => item.name), ['ReviewRound']);
+  assert.equal(d.querySelector('#cleanupRemovedCount').textContent, '1');
+  d.querySelector('#downloadCleanedButton').click();
+  const bytes = new Uint8Array(await a.downloads.at(-1).blob.arrayBuffer());
+  const xml = await a.api.readZipText(bytes, a.api.parseZipDirectory(bytes), path, true);
+  assert.match(xml, /pid="7"/);
+  assert.match(xml, /ReviewRound/);
+  assert.doesNotMatch(xml, /ClientCode|ACME-42/);
+  assert.deepEqual(Buffer.from(await file.arrayBuffer()), original);
+});
+
+test('reinspection rejects deletion of the wrong custom property even when the count matches', async t => {
+  const a = app(); t.after(a.close);
+  const before = await a.api.inspectOfficeFile(a.file('custom-properties.docx'), a.api.generation, false);
+  const wrong = { ...before, custom: [before.custom[0]] };
+  assert.throws(() => a.api.validateCleanupReinspection(before, wrong, ['custom:0']), error => error.code === 'cleanupVerification');
+});
+
 test('PowerPoint notes with an image but no text are detected and can be removed', async t => {
   const a = app(); t.after(a.close);
   const parts = await fixtureParts(a, 'speaker-notes.pptx');
