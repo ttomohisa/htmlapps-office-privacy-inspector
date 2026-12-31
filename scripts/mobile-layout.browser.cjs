@@ -179,6 +179,14 @@ async function main() {
         await page.keyboard.press('Escape'); assert.equal(await page.locator('#helpDialog').isVisible(),false);
         await page.locator('#languageButton').click(); await page.locator('#languageButton').click(); await metadata(page,rendered);
         await page.locator('#helpButton').click(); await page.locator('#closeHelpButton').click(); assert.equal(await page.locator('#helpDialog').isVisible(),false);
+        await page.locator(width <= cfg.bp ? '#mobileCleanupButton' : '#quickCleanupButton').click();
+        await page.locator('#cleanupOutput[data-status="complete"]').waitFor();
+        await settle(page);
+        const titleVisible = await page.locator('#cleanupCompletionTitle').evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= innerHeight && document.elementFromPoint(r.left + 8, r.top + r.height / 2) === el;
+        });
+        assert.ok(titleVisible, label + ': cleanup result is visible below the action bar');
         assert.deepEqual(errors,[],label+': console errors'); assert.deepEqual(requests,[],label+': runtime requests');
         console.log('PASS '+label);
       } catch (e) { await page.screenshot({path:path.join(evidence,'failure.png')}).catch(()=>{}); throw new Error(label+': '+e.message,{cause:e}); }

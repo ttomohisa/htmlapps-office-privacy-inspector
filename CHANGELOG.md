@@ -9,6 +9,7 @@
 - Include Excel cell notes and threaded comments in cleanup totals and remaining findings. Keep them inspection-only.
 - Remove the selected custom properties even when empty entries precede them. Verify that the unselected properties survived reinspection.
 - Show a warning when reinspection fails, protect cleaned file names from Windows device names, and match the Japanese startup text to the translated interface.
+- Keep the cleanup result heading visible below the action bar and respect reduced motion when scrolling to it.
 
 ## [1.2.2] - 2026-12-27
 

@@ -602,11 +602,14 @@
       <div id="cleanupEmpty" class="empty-copy" hidden data-i18n="cleanupEmpty">この版で削除できる情報は見つかりませんでした。</div>
       <div id="cleanupBlocked" class="cleanup-blocked" hidden></div>
       <div id="cleanupControls">
-        <div class="cleanup-actions">
-          <button class="button primary" id="createCleanedButton" type="button" data-i18n="createCleaned">クリーンアップしてコピーを作成</button>
-          <span class="cleanup-selection-count" id="cleanupSelectionCount">—</span>
+        <!-- Keep the sticky action bar within the selection area so it cannot cover the result. -->
+        <div>
+          <div class="cleanup-actions">
+            <button class="button primary" id="createCleanedButton" type="button" data-i18n="createCleaned">クリーンアップしてコピーを作成</button>
+            <span class="cleanup-selection-count" id="cleanupSelectionCount">—</span>
+          </div>
+          <div class="cleanup-list" id="cleanupList"></div>
         </div>
-        <div class="cleanup-list" id="cleanupList"></div>
         <p class="cleanup-scope-note" data-i18n="cleanupScopeNote">変更履歴、非表示シート、外部参照などは変更されません。</p>
         <div class="cleanup-output" id="cleanupOutput" hidden>
           <strong id="cleanupCompletionTitle" data-i18n="cleanupReady">クリーンアップして再検査しました</strong>
@@ -738,7 +741,7 @@
         <dl class="about-list">
           <div class="about-row"><dt><span data-bk-ja>バージョン</span><span data-bk-en>Version</span></dt><dd id="buildVersion">1.2.3</dd></div>
           <div class="about-row"><dt><span data-bk-ja>本体ライセンス</span><span data-bk-en>App license</span></dt><dd>MIT License</dd></div>
-          <div class="about-row"><dt><span data-bk-ja>生成日時</span><span data-bk-en>Built</span></dt><dd id="builtAt">2026-12-31 19:30 UTC</dd></div>
+          <div class="about-row"><dt><span data-bk-ja>生成日時</span><span data-bk-en>Built</span></dt><dd id="builtAt">2026-12-31 23:21 UTC</dd></div>
           <div class="about-row"><dt><span data-bk-ja>同梱ライブラリ数</span><span data-bk-en>Bundled libraries</span></dt><dd><span id="dependencyCount"></span></dd></div>
         </dl>
         <details class="license-details" data-bk-license>
@@ -765,7 +768,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
         </details>
-        <div data-bk-info data-name="Office Privacy Inspector" data-version="1.2.3" data-built="2026-12-31 19:30 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Office Privacy Inspector" data-version="1.2.3" data-built="2026-12-31 23:21 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-office-privacy-inspector" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-office-privacy-inspector</a></div>
           <div class="bk-actions">
@@ -786,7 +789,7 @@ SOFTWARE.</pre>
       'use strict';
 
       const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Office Privacy Inspector","nameJa":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.3","description":"Inspect privacy-related metadata and hidden information in Office Open XML files, surface actual findings clearly, offer accessible cleanup actions, and keep risky packages inspection-only in the browser.","descriptionJa":"Office Open XMLファイルのメタデータや非表示情報を確認し、見つかった内容を分かりやすく表示して、共有前の確認と安全なクリーンアップを迷わず進められるようにします。書き換えが安全でないファイルは検査のみに切り替えます。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-office-privacy-inspector"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-31T19:30:21.6178479Z","app":{"name":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.3"},"dependencies":[]};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-31T23:21:42.9201945Z","app":{"name":"Office Privacy Inspector","slug":"office-privacy-inspector","version":"1.2.3"},"dependencies":[]};
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();
       const assetByteCache = new Map();
@@ -2101,7 +2104,7 @@ SOFTWARE.</pre>
         const output=$('#cleanupOutput');
         if (!output || output.hidden) return;
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          output.scrollIntoView({ behavior:'smooth', block:'start' });
+          output.scrollIntoView({ block:'start' });
         }));
       }
 

@@ -602,11 +602,14 @@
       <div id="cleanupEmpty" class="empty-copy" hidden data-i18n="cleanupEmpty">この版で削除できる情報は見つかりませんでした。</div>
       <div id="cleanupBlocked" class="cleanup-blocked" hidden></div>
       <div id="cleanupControls">
-        <div class="cleanup-actions">
-          <button class="button primary" id="createCleanedButton" type="button" data-i18n="createCleaned">クリーンアップしてコピーを作成</button>
-          <span class="cleanup-selection-count" id="cleanupSelectionCount">—</span>
+        <!-- Keep the sticky action bar within the selection area so it cannot cover the result. -->
+        <div>
+          <div class="cleanup-actions">
+            <button class="button primary" id="createCleanedButton" type="button" data-i18n="createCleaned">クリーンアップしてコピーを作成</button>
+            <span class="cleanup-selection-count" id="cleanupSelectionCount">—</span>
+          </div>
+          <div class="cleanup-list" id="cleanupList"></div>
         </div>
-        <div class="cleanup-list" id="cleanupList"></div>
         <p class="cleanup-scope-note" data-i18n="cleanupScopeNote">変更履歴、非表示シート、外部参照などは変更されません。</p>
         <div class="cleanup-output" id="cleanupOutput" hidden>
           <strong id="cleanupCompletionTitle" data-i18n="cleanupReady">クリーンアップして再検査しました</strong>
@@ -2081,7 +2084,7 @@
         const output=$('#cleanupOutput');
         if (!output || output.hidden) return;
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          output.scrollIntoView({ behavior:'smooth', block:'start' });
+          output.scrollIntoView({ block:'start' });
         }));
       }
 
