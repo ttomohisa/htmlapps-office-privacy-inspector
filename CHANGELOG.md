@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.3] - 2026-12-31
+
+### Fixed
+
+- Flag Word text beside hidden paragraph marks separately from text hidden by run formatting or styles. Respect explicit visibility overrides.
+- Check objects inside nested PowerPoint groups in slide coordinates, including scaling, rotation and flips. Count an off-slide group once.
+- Include Excel cell notes and threaded comments in cleanup totals and remaining findings. Keep them inspection-only.
+- Remove the selected custom properties even when empty entries precede them. Verify that the unselected properties survived reinspection.
+- Show a warning when reinspection fails, protect cleaned file names from Windows device names, and match the Japanese startup text to the translated interface.
+
 ## [1.2.2] - 2026-12-27
 
 - The app name stays available as the main heading while you work. A named region makes it easier to navigate to result actions with assistive technology.

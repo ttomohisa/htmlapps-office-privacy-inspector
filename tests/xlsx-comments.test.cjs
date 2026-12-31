@@ -180,6 +180,30 @@ test('unresolved author identity is partial, rather than silently treating inspe
   assert.equal(a.api.report(result).inspection.categoryCounts.comments, null);
 });
 
+test('cleanup totals and remaining rows include both kinds of Excel comments in both languages', async t => {
+  const a = app(); t.after(a.close);
+  const parts = await baseParts(a, 'core-properties.xlsx'); addLegacy(parts); addThreaded(parts);
+  await a.api.inspectSelectedFile(a.file('private-notes.xlsx', makeZip(parts)));
+  const d = a.w.document;
+  const review = d.querySelector('#reviewCount').textContent;
+  assert.equal(review, '6');
+  assert.equal(d.querySelector('#xlsxCount').textContent, '3');
+  await a.api.createCleanedCopy();
+  assert.equal(d.querySelector('#cleanupBeforeCount').textContent, review);
+  assert.equal(d.querySelector('#cleanupAfterCount').textContent, '3');
+  assert.equal(d.querySelector('#cleanupRemovedCount').textContent, '3');
+  const remaining = () => Object.fromEntries(Array.from(d.querySelectorAll('#cleanupRemainingList .cleanup-remaining-row'),
+    row => [row.querySelector('span').textContent, row.querySelector('strong').textContent]));
+  assert.deepEqual(remaining(), { 'Cell notes (legacy comments)': '1', 'Threaded comments': '2' });
+  d.querySelector('#languageButton').click();
+  assert.deepEqual(remaining(), { 'セルのメモ（旧形式）': '1', 'スレッド形式のコメント': '2' });
+  assert.equal(d.querySelector('#cleanupRemainingList .empty-copy'), null);
+  d.querySelector('#downloadReportButton').click();
+  const json = await a.downloads.at(-1).blob.text();
+  assert.equal(JSON.parse(json).cleanup.after.categoryCounts.comments, 3);
+  assert.doesNotMatch(json, /private-notes|Excel Author|Legacy Author|Alex Example|Taylor Example|DO_NOT_EXPORT|Internal/);
+});
+
 test('metadata cleanup preserves legacy and threaded comments and their author records', async t => {
   const a = app(); t.after(a.close);
   const parts = await baseParts(a, 'core-properties.xlsx'); addLegacy(parts); addThreaded(parts);
